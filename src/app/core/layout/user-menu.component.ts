@@ -16,6 +16,7 @@ import { AuthStoreService } from '../auth/auth-store.service';
       icon="pi pi-user"
       severity="secondary"
       [text]="true"
+      styleClass="[&_.p-button-label]:hidden sm:[&_.p-button-label]:inline"
       [label]="auth.user()?.name ?? ''"
       [ariaLabel]="'Menu do usuário'"
       (onClick)="menu.toggle($event)"

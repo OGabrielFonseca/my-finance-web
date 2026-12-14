@@ -13,7 +13,7 @@ import { DataTableComponent } from '@shared/crud/table';
 import type { FilterField } from '@shared/crud/filter';
 import { FilterBarComponent } from '@shared/crud/filter';
 import { toLocalDate } from '@shared/data';
-import { MoneyComponent } from '@shared/ui';
+import { CategoryChipComponent, EntityAvatarComponent, MoneyComponent } from '@shared/ui';
 import type { MenuItem } from 'primeng/api';
 import { Button } from 'primeng/button';
 import { Menu } from 'primeng/menu';
@@ -60,6 +60,8 @@ function currentMonth(): Partial<TransactionFilter> {
     CrudPageComponent,
     DataTableComponent,
     FilterBarComponent,
+    CategoryChipComponent,
+    EntityAvatarComponent,
     MoneyComponent,
     Button,
     Menu,

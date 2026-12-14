@@ -1,51 +1,45 @@
 import { definePreset } from '@primeuix/themes';
 import Aura from '@primeuix/themes/aura';
 
-const slate = {
-  50: '{slate.50}',
-  100: '{slate.100}',
-  200: '{slate.200}',
-  300: '{slate.300}',
-  400: '{slate.400}',
-  500: '{slate.500}',
-  600: '{slate.600}',
-  700: '{slate.700}',
-  800: '{slate.800}',
-  900: '{slate.900}',
-  950: '{slate.950}',
-};
+const palette = (color: string) =>
+  Object.fromEntries(
+    [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950].map((shade) => [shade, `{${color}.${shade}}`]),
+  );
 
-/** Aura com primária monocromática (Noir) sobre surface slate. */
+/** Aura com primária índigo sobre surface slate e cantos mais arredondados (ver docs/superpowers/specs/2026-12-14-novo-visual-design.md). */
 export const MyFinancePreset = definePreset(Aura, {
+  primitive: {
+    borderRadius: { none: '0', xs: '4px', sm: '6px', md: '10px', lg: '12px', xl: '16px' },
+  },
   semantic: {
-    primary: slate,
+    primary: palette('indigo'),
     colorScheme: {
       light: {
-        surface: { 0: '#ffffff', ...slate },
+        surface: { 0: '#ffffff', ...palette('slate') },
         primary: {
-          color: '{slate.950}',
-          inverseColor: '#ffffff',
-          hoverColor: '{slate.900}',
-          activeColor: '{slate.800}',
+          color: '{indigo.600}',
+          contrastColor: '#ffffff',
+          hoverColor: '{indigo.700}',
+          activeColor: '{indigo.800}',
         },
         highlight: {
-          background: '{slate.950}',
-          focusBackground: '{slate.700}',
-          color: '#ffffff',
-          focusColor: '#ffffff',
+          background: '{indigo.50}',
+          focusBackground: '{indigo.100}',
+          color: '{indigo.700}',
+          focusColor: '{indigo.800}',
         },
       },
       dark: {
-        surface: { 0: '#ffffff', ...slate },
+        surface: { 0: '#ffffff', ...palette('slate') },
         primary: {
-          color: '{slate.50}',
-          inverseColor: '{slate.950}',
-          hoverColor: '{slate.100}',
-          activeColor: '{slate.200}',
+          color: '{indigo.400}',
+          contrastColor: '{slate.950}',
+          hoverColor: '{indigo.300}',
+          activeColor: '{indigo.200}',
         },
         highlight: {
-          background: 'rgba(248, 250, 252, .16)',
-          focusBackground: 'rgba(248, 250, 252, .24)',
+          background: 'color-mix(in srgb, {indigo.400}, transparent 84%)',
+          focusBackground: 'color-mix(in srgb, {indigo.400}, transparent 76%)',
           color: 'rgba(255, 255, 255, .87)',
           focusColor: 'rgba(255, 255, 255, .87)',
         },
