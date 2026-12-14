@@ -2,7 +2,7 @@ import { CurrencyPipe, DecimalPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
-import { EmptyStateComponent } from '@shared/ui';
+import { CardComponent, EmptyStateComponent, EntityAvatarComponent } from '@shared/ui';
 import { ProgressBar } from 'primeng/progressbar';
 import { Skeleton } from 'primeng/skeleton';
 import { catchError, of } from 'rxjs';
@@ -17,14 +17,20 @@ const SHOWN = 3;
 /** Card do dashboard: as metas em andamento mais recentes, com barra e percentual. Independe do mês escolhido. */
 @Component({
   selector: 'app-goals-summary',
-  imports: [CurrencyPipe, DecimalPipe, RouterLink, EmptyStateComponent, ProgressBar, Skeleton],
+  imports: [
+    CurrencyPipe,
+    DecimalPipe,
+    RouterLink,
+    CardComponent,
+    EmptyStateComponent,
+    EntityAvatarComponent,
+    ProgressBar,
+    Skeleton,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <section class="rounded-border border border-surface bg-surface-0 p-4 dark:bg-surface-900">
-      <header class="mb-3 flex flex-wrap items-center gap-2">
-        <h2 class="m-0 flex-1 text-lg font-semibold">{{ 'Metas' }}</h2>
-        <a routerLink="/goals" class="text-sm">{{ 'Ver todas' }}</a>
-      </header>
+    <app-card title="Metas">
+      <a cardActions routerLink="/goals" class="text-sm font-medium text-primary">{{ 'Ver todas' }}</a>
 
       @if (goals(); as list) {
         @if (shown().length) {
@@ -32,7 +38,12 @@ const SHOWN = 3;
             @for (goal of shown(); track goal.id) {
               <li class="flex flex-col gap-2">
                 <span class="flex items-center gap-2">
-                  <i [class]="goalIcon(goal)" class="text-primary"></i>
+                  <app-entity-avatar
+                    [name]="goal.name"
+                    [icon]="goalIcon(goal)"
+                    color="var(--p-primary-color)"
+                    size="sm"
+                  />
                   <span class="flex-1 truncate font-medium">{{ goal.name }}</span>
                   <span class="text-sm tabular-nums">{{ goal.progress | number: '1.0-0' }}%</span>
                 </span>
@@ -47,13 +58,13 @@ const SHOWN = 3;
           <app-empty-state message="Todas as suas metas foram atingidas." icon="pi pi-trophy" />
         } @else {
           <app-empty-state message="Nenhuma meta ainda." icon="pi pi-flag">
-            <a routerLink="/goals" class="text-sm">{{ 'Criar uma meta' }}</a>
+            <a routerLink="/goals" class="text-sm font-medium text-primary">{{ 'Criar uma meta' }}</a>
           </app-empty-state>
         }
       } @else {
         <p-skeleton height="4.5rem" />
       }
-    </section>
+    </app-card>
   `,
 })
 export class GoalsSummaryComponent {

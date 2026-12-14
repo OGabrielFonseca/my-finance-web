@@ -3,7 +3,7 @@ import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/cor
 import { FormsModule } from '@angular/forms';
 import { injectCrudList } from '@shared/crud/list';
 import { CrudActionsService, CrudPageComponent } from '@shared/crud/page';
-import { EmptyStateComponent } from '@shared/ui';
+import { EmptyStateComponent, EntityAvatarComponent } from '@shared/ui';
 import type { MenuItem } from 'primeng/api';
 import { Button } from 'primeng/button';
 import { Menu } from 'primeng/menu';
@@ -30,6 +30,7 @@ const PAGE_SIZE = 100;
     FormsModule,
     CrudPageComponent,
     EmptyStateComponent,
+    EntityAvatarComponent,
     Button,
     Menu,
     ProgressBar,

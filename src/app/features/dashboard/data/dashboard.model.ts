@@ -1,3 +1,4 @@
+import type { Account, AccountBalance } from '@features/accounts';
 import type { YearMonth } from '@shared/data';
 
 export interface DashboardSummary {
@@ -21,4 +22,9 @@ export interface ExpensesByCategory {
   month: YearMonth;
   total: number;
   categories: CategoryExpense[];
+}
+
+export interface AccountWithBalance {
+  account: Account;
+  balance: AccountBalance;
 }

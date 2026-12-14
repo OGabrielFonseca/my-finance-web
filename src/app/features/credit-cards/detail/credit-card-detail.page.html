@@ -6,9 +6,7 @@
   </header>
 
   @if (card(); as card) {
-    <dl
-      class="m-0 grid grid-cols-2 gap-x-6 gap-y-2 rounded-border border border-surface bg-surface-0 p-4 text-sm sm:grid-cols-4 dark:bg-surface-900"
-    >
+    <dl class="m-0 grid grid-cols-2 gap-x-6 gap-y-2 app-surface p-4 text-sm sm:grid-cols-4">
       <div>
         <dt class="text-muted-color">{{ 'Limite' }}</dt>
         <dd class="m-0">{{ card.creditLimit | currency }}</dd>

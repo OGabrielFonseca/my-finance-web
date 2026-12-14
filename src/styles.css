@@ -3,17 +3,25 @@
 
 @custom-variant dark (&:where(.app-dark, .app-dark *));
 
-/* Cores com significado financeiro (fora do preset monocromático). */
+/* Cores com significado financeiro e tokens do layout (ver docs/superpowers/specs/2026-12-14-novo-visual-design.md). */
 :root {
-  --app-income: var(--p-green-600);
-  --app-expense: var(--p-red-600);
-  --app-transfer: var(--p-blue-600);
+  --app-income: var(--p-emerald-700);
+  --app-expense: var(--p-rose-700);
+  --app-transfer: var(--p-slate-600);
+  --app-bg: var(--p-slate-100);
+  --app-card-border: color-mix(in srgb, var(--p-slate-200), transparent 30%);
+  --app-card-shadow: 0 1px 2px rgb(15 23 42 / 0.04), 0 1px 3px rgb(15 23 42 / 0.04);
+  --app-sidebar-bg: var(--p-slate-900);
 }
 
 .app-dark {
-  --app-income: var(--p-green-400);
-  --app-expense: var(--p-red-400);
-  --app-transfer: var(--p-blue-400);
+  --app-income: var(--p-emerald-400);
+  --app-expense: var(--p-rose-400);
+  --app-transfer: var(--p-slate-300);
+  --app-bg: var(--p-slate-950);
+  --app-card-border: var(--p-slate-800);
+  --app-card-shadow: none;
+  --app-sidebar-bg: #0b1120;
 }
 
 html {
@@ -23,16 +31,42 @@ html {
 body {
   margin: 0;
   font-family:
+    'Inter Variable',
     Inter,
     system-ui,
     -apple-system,
     'Segoe UI',
     Roboto,
     sans-serif;
-  background: var(--p-surface-50);
+  font-feature-settings: 'cv11', 'ss01';
+  background: var(--app-bg);
   color: var(--p-text-color);
+  -webkit-font-smoothing: antialiased;
 }
 
-.app-dark body {
-  background: var(--p-surface-950);
+/* Superfície padrão de conteúdo: tabelas e blocos que não usam o app-card. */
+@utility app-surface {
+  border-radius: 16px;
+  border: 1px solid var(--app-card-border);
+  background: var(--p-content-background);
+  box-shadow: var(--app-card-shadow);
+}
+
+/* Tabelas do PrimeNG no mesmo card das demais seções, com cabeçalho discreto. */
+.p-datatable,
+.p-treetable {
+  overflow: hidden;
+  border: 1px solid var(--app-card-border);
+  border-radius: 16px;
+  background: var(--p-content-background);
+  box-shadow: var(--app-card-shadow);
+}
+
+.p-datatable-thead > tr > th,
+.p-treetable-thead > tr > th {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--p-text-muted-color);
 }

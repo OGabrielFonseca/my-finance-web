@@ -2,6 +2,12 @@
   <app-filter-bar [fields]="filters" [initial]="initialFilter" (changed)="list.setFilter($event)" />
 
   <app-data-table [columns]="columns" [list]="list" [actions]="actions" (action)="onAction($event)">
+    <ng-template appCell="name" let-account>
+      <span class="flex items-center gap-3">
+        <app-entity-avatar [name]="account.name" [icon]="typeIcon(account)" color="var(--p-primary-color)" />
+        <span class="font-medium">{{ account.name }}</span>
+      </span>
+    </ng-template>
     <ng-template appCell="balance" let-account>
       @if (balances()[account.id]; as balance) {
         <span

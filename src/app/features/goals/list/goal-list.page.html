@@ -17,7 +17,7 @@
       }
     </div>
   } @else if (!list.items().length) {
-    <div class="rounded-border border border-surface bg-surface-0 dark:bg-surface-900">
+    <div class="app-surface">
       @if (archived()) {
         <app-empty-state message="Nenhuma meta arquivada." icon="pi pi-inbox" />
       } @else {
@@ -33,16 +33,9 @@
     <div class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
       @for (goal of list.items(); track goal.id) {
         @let hint = goalHint(goal);
-        <article
-          class="flex flex-col gap-3 rounded-border border border-surface bg-surface-0 p-4 dark:bg-surface-900"
-          [class.opacity-75]="goal.archived"
-        >
+        <article class="flex flex-col gap-3 app-surface p-5" [class.opacity-75]="goal.archived">
           <header class="flex items-start gap-3">
-            <span
-              class="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary-50 text-primary dark:bg-primary-900/40"
-            >
-              <i [class]="goalIcon(goal)" class="text-lg"></i>
-            </span>
+            <app-entity-avatar [name]="goal.name" [icon]="goalIcon(goal)" color="var(--p-primary-color)" size="lg" />
             <div class="min-w-0 flex-1">
               <h2 class="m-0 truncate text-base font-semibold">{{ goal.name }}</h2>
               <p class="m-0 text-sm text-muted-color">
