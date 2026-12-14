@@ -5,7 +5,9 @@
 > **Mudanças na v0.6:** novo visual (`docs/superpowers/specs/2026-12-14-novo-visual-design.md`): primária **índigo** no lugar do
 > Noir, fonte Inter self-hosted, menu lateral escuro, conteúdo em cards (`app-card`, utilitário `app-surface`), avatares de
 > entidade (`app-entity-avatar`: logo → ícone → iniciais) e chips de categoria (`app-category-chip`) nas listas. O dashboard
-> ganhou contas com saldo atual e os últimos lançamentos. Logos de bancos e empresas ficam para a fase 2 (API).
+> ganhou contas com saldo atual e os últimos lançamentos. Logos de bancos vêm do
+> catálogo público da página de status da Pluggy (`InstitutionCatalogService`), casados pelo campo Instituição da conta;
+> logos de empresas ficaram para depois (os lançamentos mostram o ícone da categoria).
 >
 > **Mudanças na v0.5:** rotas `/esqueci-senha` e `/redefinir-senha` e troca de senha no perfil; pagar fatura escolhendo conta e
 > data e "Estornar pagamento" na fatura paga; transferência e ajuste de saldo podem ser excluídos no extrato; na fila, escolha

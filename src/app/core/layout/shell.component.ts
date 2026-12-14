@@ -3,6 +3,7 @@ import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/cor
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { ImportCountStore } from '@features/imports';
+import { InstitutionCatalogService } from '@shared/institutions';
 import { Badge } from 'primeng/badge';
 import { Button } from 'primeng/button';
 import { Drawer } from 'primeng/drawer';
@@ -38,6 +39,7 @@ export class ShellComponent {
 
   constructor() {
     this.importCount.refresh();
+    inject(InstitutionCatalogService).load();
     inject(Router)
       .events.pipe(
         filter((event) => event instanceof NavigationEnd),

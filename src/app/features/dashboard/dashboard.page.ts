@@ -10,6 +10,7 @@ import type { Transaction } from '@features/transactions';
 import { toLocalDate, toYearMonth } from '@shared/data';
 import { ChartComponent } from '@shared/ui/chart';
 import { EnumLabelPipe } from '@shared/i18n/enum-labels';
+import { InstitutionCatalogService } from '@shared/institutions';
 import {
   CardComponent,
   CategoryChipComponent,
@@ -58,6 +59,7 @@ const firstOfMonth = (date: Date) => new Date(date.getFullYear(), date.getMonth(
 export class DashboardPage {
   private readonly api = inject(DashboardApiService);
   private readonly auth = inject(AuthStoreService);
+  private readonly institutions = inject(InstitutionCatalogService);
   protected readonly theme = inject(ThemeService);
   protected readonly typeIcons = ACCOUNT_TYPE_ICONS;
 
@@ -127,6 +129,11 @@ export class DashboardPage {
   protected institutionSuffix(account: Account): string {
     const institution = account.institution?.trim();
     return institution && institution !== account.name ? ` · ${institution}` : '';
+  }
+
+  /** Logo do banco pela instituição (ou, sem ela, pelo nome da conta). */
+  protected logoFor(account: Account): string | null {
+    return this.institutions.logoFor(account.institution) ?? this.institutions.logoFor(account.name);
   }
 
   protected shiftMonth(delta: number): void {
