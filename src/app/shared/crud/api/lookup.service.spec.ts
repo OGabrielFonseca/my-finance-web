@@ -57,4 +57,16 @@ describe('LookupService', () => {
     expect(loader).toHaveBeenCalledTimes(2);
     expect(lookup.items()).toEqual(['a']);
   });
+
+  it('junta todas as páginas', () => {
+    const loader = vi.fn((index: number) =>
+      of({ items: index === 0 ? ['a', 'b'] : ['c'], page: index, size: 2, totalItems: 3, totalPages: 2 }),
+    );
+    const lookup = new LookupService<string>(loader);
+
+    lookup.ensureLoaded();
+
+    expect(loader).toHaveBeenCalledTimes(2);
+    expect(lookup.items()).toEqual(['a', 'b', 'c']);
+  });
 });

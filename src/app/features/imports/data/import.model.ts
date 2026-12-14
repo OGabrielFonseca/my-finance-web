@@ -27,7 +27,7 @@ export interface ImportItem {
   suggestedCategory: CategorySummary | null;
   possibleTransfer: boolean;
   /** Lançamento parecido já existente (mesma conta, tipo e valor, data ± 3 dias). Só ACCOUNT_TRANSACTION. */
-  possibleDuplicate: { id: string; description: string; date: string } | null;
+  possibleDuplicate: { id: string; description: string; amount: number; date: string } | null;
   status: ImportStatus;
   kind: ImportKind;
   /** Só CARD_PURCHASE. */
@@ -39,6 +39,8 @@ export interface ImportItem {
   suggestedInvoice?: SuggestedInvoice | null;
   /** Só CARD_PURCHASE: compra parecida já lançada à mão no cartão. */
   possibleDuplicatePurchase: boolean;
+  /** Data da compra no cartão informada pelo banco (CARD_PURCHASE); a data do item é a da parcela. */
+  purchaseDate?: string | null;
 }
 
 /** Query params de GET /imports. `from`/`to` vêm do período; `accountLinkId` é o vínculo da conta de origem. */
@@ -54,6 +56,8 @@ export interface ApproveItem {
   id: string;
   /** Obrigatório, exceto na sugestão de pagamento de fatura (asInvoicePayment). */
   categoryId?: string;
+  /** Descrição do lançamento criado; omitida = a do banco. */
+  description?: string;
   /** true aprova a saída como pagamento da fatura sugerida; a categoria de sistema é usada. */
   asInvoicePayment?: boolean;
 }
@@ -78,14 +82,19 @@ export interface ImportCount {
  * Separa a seleção. Sugestão de pagamento de fatura vai com asInvoicePayment e sem categoria. Os demais itens vão com a
  * categoria escolhida; os sem categoria ficam de fora e são contados.
  */
+/**
+ * Monta o lote de aprovação. Item com sugestão de fatura vai como pagamento quando {@code asPayment} diz que sim;
+ * senão segue como lançamento comum e precisa de categoria, como os demais.
+ */
 export function toApproveRequest(
   selected: readonly ImportItem[],
   categoryByItem: ReadonlyMap<string, string>,
+  asPayment: (item: ImportItem) => boolean = defaultAsInvoicePayment,
 ): { request: ApproveRequest; withoutCategory: number } {
   const items: ApproveItem[] = [];
   let withoutCategory = 0;
   for (const item of selected) {
-    if (isInvoicePayment(item)) {
+    if (isInvoicePayment(item) && asPayment(item)) {
       items.push({ id: item.id, asInvoicePayment: true });
       continue;
     }
@@ -96,7 +105,15 @@ export function toApproveRequest(
   return { request: { items }, withoutCategory };
 }
 
-/** Saída de conta que pode pagar uma fatura: aprovada como pagamento, sem categoria. */
+/** Saída de conta que a API sugere como pagamento de uma fatura. */
 export function isInvoicePayment(item: ImportItem): boolean {
   return item.kind === 'ACCOUNT_TRANSACTION' && !!item.suggestedInvoiceId;
+}
+
+/**
+ * Escolha inicial da tela: aprovar como pagamento quando a fatura sugerida ainda existe. Se ela sumiu
+ * ({@code suggestedInvoice} nulo), o pagamento falharia; o item começa como lançamento comum.
+ */
+export function defaultAsInvoicePayment(item: ImportItem): boolean {
+  return isInvoicePayment(item) && item.suggestedInvoice !== null;
 }

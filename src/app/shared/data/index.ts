@@ -1,4 +1,4 @@
-export { DEFAULT_PAGE_SIZE, MAX_PAGE_SIZE, samePageRequest } from './page';
+export { DEFAULT_PAGE_SIZE, MAX_PAGE_SIZE, fetchAllPages, samePageRequest } from './page';
 export type { PageRequest, PageResponse, SortSpec } from './page';
 export { fromLocalDate, fromYearMonth, toLocalDate, toYearMonth } from './dates';
 export type { LocalDate, YearMonth } from './dates';

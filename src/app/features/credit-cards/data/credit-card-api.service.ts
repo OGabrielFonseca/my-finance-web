@@ -49,6 +49,11 @@ export class CreditCardApiService extends CrudApiService<
     return this.http.post<Invoice>(`${this.url}/${cardId}/invoices/${invoiceId}/payment`, body, { context });
   }
 
+  /** Estorna o pagamento: a API exclui o lançamento de pagamento e reabre a fatura. */
+  reversePayment(cardId: string, invoiceId: string): Observable<Invoice> {
+    return this.http.delete<Invoice>(`${this.url}/${cardId}/invoices/${invoiceId}/payment`);
+  }
+
   purchase(cardId: string, body: PurchaseRequest, context?: HttpContext): Observable<unknown> {
     return this.http.post(`${this.url}/${cardId}/purchases`, body, { context });
   }

@@ -2,6 +2,7 @@ import { signal } from '@angular/core';
 import type { Observable } from 'rxjs';
 
 import type { PageResponse } from '../../data/page';
+import { fetchAllPages } from '../../data/page';
 
 /**
  * Cache de opções de um seletor (endpoints /options). Carrega na primeira vez que alguém pede e recarrega quando a tela
@@ -15,14 +16,15 @@ export class LookupService<T> {
   readonly items = this.state.asReadonly();
   readonly loaded = this.loadedState.asReadonly();
 
-  constructor(private readonly loader: () => Observable<PageResponse<T>>) {}
+  /** {@code loader} recebe o número da página: o cache junta todas (passa de MAX_PAGE_SIZE itens sem cortar). */
+  constructor(private readonly loader: (page: number) => Observable<PageResponse<T>>) {}
 
   ensureLoaded(): void {
     if (this.requested) return;
     this.requested = true;
-    this.loader().subscribe({
-      next: (page) => {
-        this.state.set(page.items);
+    fetchAllPages(this.loader).subscribe({
+      next: (items) => {
+        this.state.set(items);
         this.loadedState.set(true);
       },
       error: () => (this.requested = false),

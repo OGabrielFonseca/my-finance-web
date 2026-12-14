@@ -2,9 +2,8 @@ import { Injectable } from '@angular/core';
 import { CrudApiService } from '@shared/crud/api';
 import { toHttpParams } from '@shared/data';
 import type { PageRequest, PageResponse } from '@shared/data';
-import { MAX_PAGE_SIZE } from '@shared/data';
+import { MAX_PAGE_SIZE, fetchAllPages } from '@shared/data';
 import type { Observable } from 'rxjs';
-import { map } from 'rxjs';
 
 import type {
   Category,
@@ -24,10 +23,10 @@ export class CategoryApiService extends CrudApiService<
 > {
   protected readonly path = '/categories';
 
-  /** Todas de uma vez (a tela mostra a árvore inteira; limite de 100 da API). */
+  /** Todas de uma vez (a tela mostra a árvore inteira), juntando as páginas de até MAX_PAGE_SIZE da API. */
   listAll(filter: Partial<CategoryFilter>): Observable<Category[]> {
-    return this.list(filter, { page: 0, size: MAX_PAGE_SIZE, sort: { field: 'name', direction: 'asc' } }).pipe(
-      map((page) => page.items),
+    return fetchAllPages((page) =>
+      this.list(filter, { page, size: MAX_PAGE_SIZE, sort: { field: 'name', direction: 'asc' } }),
     );
   }
 

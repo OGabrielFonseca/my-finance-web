@@ -7,8 +7,11 @@
       @if (invoice.status === 'OPEN') {
         <p-button severity="secondary" [label]="'Fechar'" (onClick)="close()" />
       }
-      @if (invoice.status === 'CLOSED') {
+      @if (invoice.status !== 'PAID' && invoice.total > 0) {
         <p-button icon="pi pi-check" [label]="'Pagar'" (onClick)="pay()" />
+      }
+      @if (invoice.status === 'PAID') {
+        <p-button icon="pi pi-undo" severity="secondary" [label]="'Estornar pagamento'" (onClick)="reversePayment()" />
       }
     }
   </header>

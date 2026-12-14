@@ -32,7 +32,7 @@ export class CreditCardDetailPage {
     { field: 'closingDate', header: 'Fechamento', type: 'date', hideOnMobile: true },
     { field: 'dueDate', header: 'Vencimento', type: 'date' },
     { field: 'status', header: 'Situação', type: 'enum', enumKey: 'invoiceStatus' },
-    { field: 'total', header: 'Total', type: 'money', align: 'right' },
+    { field: 'total', header: 'Total', type: 'money', align: 'right', sortField: false },
   ];
   protected readonly actions: RowActionDef<Invoice>[] = [OPEN_INVOICE_ACTION];
 

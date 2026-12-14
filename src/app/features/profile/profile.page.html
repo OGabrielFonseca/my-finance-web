@@ -25,4 +25,44 @@
       <p-button type="submit" [label]="'Salvar'" [loading]="submit.submitting()" />
     </form>
   </section>
+
+  <section class="rounded-border border border-surface bg-surface-0 p-6 dark:bg-surface-900">
+    <h2 class="m-0 mb-4 text-lg font-semibold">{{ 'Trocar senha' }}</h2>
+    <form [formGroup]="passwordForm" (ngSubmit)="passwordSubmit.submit()" class="flex flex-col gap-4">
+      <app-field
+        label="Senha atual"
+        fieldId="profile-current-password"
+        [control]="passwordForm.controls.currentPassword"
+      >
+        <p-password
+          inputId="profile-current-password"
+          formControlName="currentPassword"
+          autocomplete="current-password"
+          [feedback]="false"
+          [toggleMask]="true"
+          [fluid]="true"
+        />
+      </app-field>
+
+      <app-field label="Nova senha" fieldId="profile-new-password" [control]="passwordForm.controls.newPassword">
+        <p-password
+          inputId="profile-new-password"
+          formControlName="newPassword"
+          autocomplete="new-password"
+          [feedback]="false"
+          [toggleMask]="true"
+          [fluid]="true"
+        />
+      </app-field>
+
+      @if (passwordSubmit.error(); as message) {
+        <p-message severity="error">{{ message }}</p-message>
+      }
+
+      <div class="flex flex-wrap items-center gap-3">
+        <p-button type="submit" [label]="'Trocar senha'" [loading]="passwordSubmit.submitting()" />
+        <a routerLink="/esqueci-senha" class="text-sm text-primary">{{ 'Entrou pelo Google e não tem senha?' }}</a>
+      </div>
+    </form>
+  </section>
 </main>

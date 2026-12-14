@@ -73,17 +73,27 @@ export interface TransactionFilter {
   description: string;
 }
 
-export type ReadOnlyReason = 'card' | 'system';
+export type ReadOnlyReason = 'card' | 'payment' | 'system';
+
+/** Nome fixo da categoria de sistema do pagamento de fatura (CategoryService.INVOICE_PAYMENT na API). */
+export const INVOICE_PAYMENT_CATEGORY = 'Pagamento de fatura';
 
 /**
  * Lançamentos de cartão e de categoria de sistema não são editados pelo extrato. O lançamento não diz se a categoria é
  * de sistema; ela é a que não aparece em /categories/options (knownCategoryIds). Enquanto as categorias não carregam
- * (null), só o cartão é considerado.
+ * (null), só o cartão é considerado. O pagamento de fatura é estornado pela fatura ('payment').
  */
 export function readOnlyReason(t: Transaction, knownCategoryIds: ReadonlySet<string> | null): ReadOnlyReason | null {
   if (t.creditCardInvoiceId) return 'card';
-  if (knownCategoryIds && t.category && !knownCategoryIds.has(t.category.id)) return 'system';
+  if (knownCategoryIds && t.category && !knownCategoryIds.has(t.category.id)) {
+    return t.category.name === INVOICE_PAYMENT_CATEGORY ? 'payment' : 'system';
+  }
   return null;
+}
+
+/** Os demais lançamentos de sistema (transferência aprovada na fila, ajuste de saldo) podem ser excluídos. */
+export function isDeletable(reason: ReadOnlyReason | null): boolean {
+  return reason === null || reason === 'system';
 }
 
 /** Corpo do PUT a partir do lançamento atual (ex.: efetivar = mudar só o status). */

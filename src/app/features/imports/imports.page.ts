@@ -1,4 +1,4 @@
-import { DatePipe } from '@angular/common';
+import { CurrencyPipe, DatePipe } from '@angular/common';
 import type { OnInit } from '@angular/core';
 import { ChangeDetectionStrategy, Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -12,6 +12,7 @@ import { EmptyStateComponent, MoneyComponent, NotifierService } from '@shared/ui
 import { ConfirmationService } from 'primeng/api';
 import { Button } from 'primeng/button';
 import { Card } from 'primeng/card';
+import { Checkbox } from 'primeng/checkbox';
 import { Select } from 'primeng/select';
 import { TableModule } from 'primeng/table';
 import { Tag } from 'primeng/tag';
@@ -22,13 +23,14 @@ import type { BankAccountLink } from '../integrations/data/integration.model';
 import { ImportApiService } from './data/import-api.service';
 import { ImportCountStore } from './data/import-count.store';
 import type { ImportFilter, ImportItem } from './data/import.model';
-import { IMPORT_STATUSES, isInvoicePayment, toApproveRequest } from './data/import.model';
+import { IMPORT_STATUSES, defaultAsInvoicePayment, isInvoicePayment, toApproveRequest } from './data/import.model';
 
 const PAGE_SIZE = 50;
 
 @Component({
   selector: 'app-imports-page',
   imports: [
+    CurrencyPipe,
     DatePipe,
     EnumLabelPipe,
     FormsModule,
@@ -38,6 +40,7 @@ const PAGE_SIZE = 50;
     MoneyComponent,
     Button,
     Card,
+    Checkbox,
     Select,
     TableModule,
     Tag,
@@ -89,6 +92,9 @@ export class ImportsPage implements OnInit {
 
   /** Categoria escolhida por item. Começa com a sugestão; o usuário pode trocar linha a linha. */
   protected readonly categoryByItem = signal<ReadonlyMap<string, string>>(new Map());
+
+  /** Escolha do usuário entre pagamento de fatura e lançamento comum, nos itens com fatura sugerida. */
+  protected readonly paymentChoice = signal<ReadonlyMap<string, boolean>>(new Map());
 
   /** Item que a API recusou numa aprovação em lote (pedido P5; nulo quando a API não informa). */
   protected readonly failedItemId = signal<string | null>(null);
@@ -145,14 +151,27 @@ export class ImportsPage implements OnInit {
     this.categoryByItem.set(next);
   }
 
-  /** Aprova se há categoria ou se é sugestão de pagamento de fatura (que dispensa categoria). */
+  /** Se o item com fatura sugerida vai como pagamento (escolha do usuário ou o padrão). */
+  protected asPayment(item: ImportItem): boolean {
+    return isInvoicePayment(item) && (this.paymentChoice().get(item.id) ?? defaultAsInvoicePayment(item));
+  }
+
+  protected setAsPayment(item: ImportItem, asPayment: boolean): void {
+    const next = new Map(this.paymentChoice());
+    next.set(item.id, asPayment);
+    this.paymentChoice.set(next);
+  }
+
+  /** Aprova se há categoria ou se vai como pagamento de fatura (que dispensa categoria). */
   protected isApprovable(item: ImportItem): boolean {
-    return isInvoicePayment(item) || !!this.categoryFor(item);
+    return this.asPayment(item) || !!this.categoryFor(item);
   }
 
   protected approve(items: readonly ImportItem[]): void {
     const pending = items.filter((item) => item.status === 'PENDING');
-    const { request, withoutCategory } = toApproveRequest(pending, this.categoryByItem());
+    const { request, withoutCategory } = toApproveRequest(pending, this.categoryByItem(), (item) =>
+      this.asPayment(item),
+    );
     if (!request.items.length) return;
 
     const run = (): void => {

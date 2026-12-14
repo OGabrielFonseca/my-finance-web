@@ -54,7 +54,7 @@ export class IncomeListPage {
       align: 'right',
       hideOnMobile: true,
     },
-    { field: 'netAmount', header: 'Líquido', type: 'money', align: 'right' },
+    { field: 'netAmount', header: 'Líquido', type: 'money', align: 'right', sortField: false },
   ];
   protected readonly actions: RowActionDef<Income>[] = [EDIT_ACTION, DELETE_ACTION];
 

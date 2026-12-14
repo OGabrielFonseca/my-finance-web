@@ -7,6 +7,10 @@ import { ShellComponent } from './core/layout/shell.component';
 export const routes: Routes = [
   { path: 'login', canActivate: [guestGuard], loadChildren: () => import('./features/auth/auth.routes') },
   { path: 'register', canActivate: [guestGuard], loadChildren: () => import('./features/auth/register.routes') },
+  // Sem guard: o perfil leva ao "Esqueci a senha" (conta do Google criando a primeira senha) e o link do e-mail
+  // precisa abrir mesmo com uma sessão ativa no navegador.
+  { path: 'esqueci-senha', loadChildren: () => import('./features/auth/forgot-password.routes') },
+  { path: 'redefinir-senha', loadChildren: () => import('./features/auth/reset-password.routes') },
   {
     path: '',
     component: ShellComponent,

@@ -10,6 +10,18 @@ export interface LookupOption {
   color?: string | null;
 }
 
+/**
+ * Opções do seletor com o valor atual do registro em edição, se ele não estiver nelas (ex.: conta ou categoria
+ * arquivada depois do lançamento). Sem isso o seletor aparece vazio, embora o valor continue no formulário.
+ */
+export function withCurrentOption(
+  options: LookupOption[],
+  current: { id: string; name: string } | null | undefined,
+): LookupOption[] {
+  if (!current || options.some((option) => option.value === current.id)) return options;
+  return [{ value: current.id, label: `${current.name} (arquivada)` }, ...options];
+}
+
 interface BaseField {
   key: string; // mesmo nome do query param da API
   label: string; // chave i18n
