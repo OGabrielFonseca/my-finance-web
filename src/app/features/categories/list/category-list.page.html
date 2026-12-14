@@ -33,13 +33,8 @@
         <td>
           <div class="flex items-center gap-2">
             <p-treetable-toggler [rowNode]="rowNode" />
-            <span
-              class="inline-flex size-7 shrink-0 items-center justify-center rounded-full text-surface-0"
-              [style.background]="category.color"
-            >
-              <i [class]="category.icon ?? 'pi pi-tag'" class="text-sm"></i>
-            </span>
-            {{ category.name }}
+            <app-entity-avatar [name]="category.name" [icon]="category.icon ?? 'pi pi-tag'" [color]="category.color" />
+            <span class="font-medium">{{ category.name }}</span>
             @if (category.archived) {
               <p-tag severity="secondary" [value]="'Arquivado'" />
             }

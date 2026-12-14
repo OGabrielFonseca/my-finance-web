@@ -1,51 +1,73 @@
-<div class="flex min-h-screen flex-col">
-  <header
-    class="sticky top-0 z-10 flex h-14 items-center gap-3 border-b border-surface bg-surface-0 px-4 dark:bg-surface-900"
+<div class="flex min-h-screen">
+  <aside
+    class="sticky top-0 hidden h-screen w-64 shrink-0 flex-col gap-7 overflow-y-auto px-4 py-6 lg:flex"
+    [style.background]="'var(--app-sidebar-bg)'"
   >
-    <p-button
-      class="lg:hidden"
-      icon="pi pi-bars"
-      severity="secondary"
-      [text]="true"
-      [ariaLabel]="'Abrir menu'"
-      (onClick)="menuOpen.set(true)"
-    />
-    <a routerLink="/dashboard" class="text-lg font-semibold text-color no-underline">{{ 'MyFinance' }}</a>
-    <span class="flex-1"></span>
-    <app-theme-toggle />
-    <app-user-menu />
-  </header>
+    <ng-container *ngTemplateOutlet="brand" />
+    <ng-container *ngTemplateOutlet="nav" />
+  </aside>
 
-  <div class="flex flex-1">
-    <aside class="hidden w-60 shrink-0 border-r border-surface bg-surface-0 p-3 lg:block dark:bg-surface-900">
-      <ng-container *ngTemplateOutlet="nav" />
-    </aside>
-    <main class="min-w-0 flex-1 p-4 lg:p-6">
+  <div class="flex min-w-0 flex-1 flex-col">
+    <header class="flex h-16 items-center gap-3 px-4 lg:px-8">
+      <p-button
+        class="lg:hidden"
+        icon="pi pi-bars"
+        severity="secondary"
+        [text]="true"
+        [ariaLabel]="'Abrir menu'"
+        (onClick)="menuOpen.set(true)"
+      />
+      <a routerLink="/dashboard" class="text-lg font-bold text-color no-underline lg:hidden">{{ 'MyFinance' }}</a>
+      <span class="flex-1"></span>
+      <app-theme-toggle />
+      <app-user-menu />
+    </header>
+    <main class="mx-auto w-full max-w-7xl min-w-0 flex-1 px-4 pb-10 lg:px-8">
       <router-outlet />
     </main>
   </div>
 </div>
 
-<p-drawer [(visible)]="menuOpen" [header]="'MyFinance'">
+<p-drawer
+  [(visible)]="menuOpen"
+  [showCloseIcon]="true"
+  styleClass="!w-72 !border-0"
+  [style]="{ background: 'var(--app-sidebar-bg)' }"
+>
+  <ng-template #header>
+    <ng-container *ngTemplateOutlet="brand" />
+  </ng-template>
   <ng-container *ngTemplateOutlet="nav" />
 </p-drawer>
 
+<ng-template #brand>
+  <a routerLink="/dashboard" class="flex items-center gap-2.5 px-2 no-underline" (click)="menuOpen.set(false)">
+    <span
+      class="inline-flex size-8 items-center justify-center rounded-[9px] bg-primary-500 text-white"
+      aria-hidden="true"
+    >
+      <i class="pi pi-chart-line text-sm"></i>
+    </span>
+    <span class="text-[17px] font-bold tracking-tight text-white">{{ 'MyFinance' }}</span>
+  </a>
+</ng-template>
+
 <ng-template #nav>
   <nav [attr.aria-label]="'Menu principal'">
-    <ul class="m-0 flex list-none flex-col gap-1 p-0">
+    <ul class="m-0 flex list-none flex-col gap-0.5 p-0">
       @for (item of menu; track item.route) {
         <li>
           <a
             [routerLink]="item.route"
-            routerLinkActive="bg-emphasis font-semibold"
-            class="flex items-center gap-3 rounded-border px-3 py-2 text-color no-underline hover:bg-emphasis"
+            routerLinkActive="!bg-white/10 !text-white font-semibold"
+            class="flex items-center gap-3 rounded-[10px] px-3 py-2.5 font-medium text-slate-300 no-underline transition-colors hover:bg-white/5 hover:text-white"
             (click)="menuOpen.set(false)"
           >
-            <i [class]="item.icon"></i>
-            {{ item.label }}
+            <i [class]="item.icon" aria-hidden="true"></i>
+            <span class="flex-1">{{ item.label }}</span>
             @if (item.badge; as badge) {
               @if (badge() > 0) {
-                <p-badge class="ml-auto" [value]="badge()" severity="danger" />
+                <p-badge [value]="badge()" severity="danger" />
               }
             }
           </a>

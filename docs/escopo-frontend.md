@@ -1,6 +1,11 @@
 # MyFinance — Escopo inicial do Frontend (my-finance-web)
 
-> Versão 0.5 · 14/12/2026 · Documento vivo: atualizar conforme as decisões evoluírem.
+> Versão 0.6 · 14/12/2026 · Documento vivo: atualizar conforme as decisões evoluírem.
+>
+> **Mudanças na v0.6:** novo visual (`docs/superpowers/specs/2026-12-14-novo-visual-design.md`): primária **índigo** no lugar do
+> Noir, fonte Inter self-hosted, menu lateral escuro, conteúdo em cards (`app-card`, utilitário `app-surface`), avatares de
+> entidade (`app-entity-avatar`: logo → ícone → iniciais) e chips de categoria (`app-category-chip`) nas listas. O dashboard
+> ganhou contas com saldo atual e os últimos lançamentos. Logos de bancos e empresas ficam para a fase 2 (API).
 >
 > **Mudanças na v0.5:** rotas `/esqueci-senha` e `/redefinir-senha` e troca de senha no perfil; pagar fatura escolhendo conta e
 > data e "Estornar pagamento" na fatura paga; transferência e ajuste de saldo podem ser excluídos no extrato; na fila, escolha
@@ -41,7 +46,7 @@ não código repetido.
 |---|---|---|
 | Framework | **Angular 21** | Standalone (sem `NgModule`), signals, **zoneless** (padrão no 21), novo control flow (`@if`, `@for`) |
 | UI | **PrimeNG 21.x** + **PrimeIcons** | **Fixar na linha 21** (MIT). A partir do PrimeNG 22 a licença mudou (ver seção 10) |
-| Tema | **`@primeuix/themes`** (preset Aura customizado: Noir + surface `slate`) | Design tokens, modo escuro por classe `.app-dark`; ver seção 6 |
+| Tema | **`@primeuix/themes`** (preset Aura customizado: primária índigo + surface `slate`, desde a v0.6) | Design tokens, modo escuro por classe `.app-dark`; ver seção 6 |
 | Layout/utilitários CSS | **Tailwind CSS v4** + **`tailwindcss-primeui`** | Só para layout e espaçamento (grid, flex, gap). Cor e componentes vêm do PrimeNG. Substitui o antigo PrimeFlex |
 | Gráficos | **ngx-echarts 21.x** + **echarts** (import modular, tree-shaking) | A versão do ngx-echarts acompanha a do Angular (21 ↔ 21) |
 | Login social | **Script do Google Identity Services** (`accounts.google.com/gsi/client`), carregado sob demanda, **sem pacote npm** | Só `core/auth/google-identity.service.ts` toca `window.google`; tipos escritos à mão |
@@ -612,38 +617,22 @@ export interface Account {
 
 ## 6. Tema e layout
 
-### 6.1 Preset: Noir sobre surface `slate`
+### 6.1 Preset: Aura com primária índigo sobre surface `slate`
 
-O preset Noir mapeia a cor primária para os próprios tons da surface: o resultado é monocromático (botões e destaques em
-quase-preto no tema claro e quase-branco no escuro). Aqui as duas paletas usam `slate`, um cinza levemente azulado.
+Até a v0.5 o preset era o Noir (primária monocromática); na v0.6 a primária passou a ser a paleta `indigo` do Aura, com
+`slate` na surface e cantos mais arredondados. Detalhes e motivação: `docs/superpowers/specs/2026-12-14-novo-visual-design.md`.
 
 ```ts
-// core/theme/my-finance.preset.ts
-import { definePreset } from '@primeuix/themes';
-import Aura from '@primeuix/themes/aura';
-
-const slate = {
-  50: '{slate.50}', 100: '{slate.100}', 200: '{slate.200}', 300: '{slate.300}', 400: '{slate.400}',
-  500: '{slate.500}', 600: '{slate.600}', 700: '{slate.700}', 800: '{slate.800}', 900: '{slate.900}', 950: '{slate.950}',
-};
+// core/theme/my-finance.preset.ts (resumo)
+const palette = (color: string) => ({ 50: `{${color}.50}`, /* … */ 950: `{${color}.950}` });
 
 export const MyFinancePreset = definePreset(Aura, {
+  primitive: { borderRadius: { none: '0', xs: '4px', sm: '6px', md: '10px', lg: '12px', xl: '16px' } },
   semantic: {
-    primary: slate,
+    primary: palette('indigo'),
     colorScheme: {
-      light: {
-        surface: { 0: '#ffffff', ...slate },
-        primary: { color: '{slate.950}', inverseColor: '#ffffff', hoverColor: '{slate.900}', activeColor: '{slate.800}' },
-        highlight: { background: '{slate.950}', focusBackground: '{slate.700}', color: '#ffffff', focusColor: '#ffffff' },
-      },
-      dark: {
-        surface: { 0: '#ffffff', ...slate },
-        primary: { color: '{slate.50}', inverseColor: '{slate.950}', hoverColor: '{slate.100}', activeColor: '{slate.200}' },
-        highlight: {
-          background: 'rgba(248, 250, 252, .16)', focusBackground: 'rgba(248, 250, 252, .24)',
-          color: 'rgba(255, 255, 255, .87)', focusColor: 'rgba(255, 255, 255, .87)',
-        },
-      },
+      light: { surface: { 0: '#ffffff', ...palette('slate') }, primary: { color: '{indigo.600}', /* … */ } },
+      dark: { surface: { 0: '#ffffff', ...palette('slate') }, primary: { color: '{indigo.400}', /* … */ } },
     },
   },
 });
@@ -668,12 +657,22 @@ providePrimeNG({
 @import 'tailwindcss';
 @import 'tailwindcss-primeui';
 @custom-variant dark (&:where(.app-dark, .app-dark *));
+/* + tokens --app-* (fundo, borda e sombra de card, fundo do menu) e o utilitário app-surface */
 ```
 
+- **Fonte:** Inter via `@fontsource-variable/inter` (em `angular.json > styles`), sem depender do Google Fonts.
+- **Superfícies:** todo bloco de conteúdo é um card branco (slate-900 no escuro) com cantos de 16px, borda suave e sombra
+  leve: `<app-card title="…">` para seções com título e ações (`[cardActions]`), ou a classe `app-surface` em qualquer
+  elemento. `p-table` e `p-treetable` recebem o mesmo estilo em `styles.css`, com cabeçalho em caixa alta discreta.
+
 - **Cores com significado financeiro** ficam fora do preset monocromático, como variáveis próprias em `styles.css`:
-  `--app-income` (verde), `--app-expense` (vermelho), `--app-transfer` (azul), com variações para o modo escuro, referenciando a
-  paleta do PrimeNG (`var(--p-green-600)` etc.). Usadas pelo `<app-money>` (valor com sinal e cor pelo tipo) e pelos gráficos.
-- **Cores de categoria** vêm do campo `color` cadastrado pelo usuário (gráfico de despesas por categoria, tags).
+  `--app-income` (emerald), `--app-expense` (rose), `--app-transfer` (slate), com variações para o modo escuro, referenciando a
+  paleta do PrimeNG (`var(--p-emerald-700)` etc.). Usadas pelo `<app-money>` (valor com sinal e cor pelo tipo) e pelos gráficos.
+- **Cores de categoria** vêm do campo `color` cadastrado pelo usuário (gráfico de despesas por categoria, chips, avatares).
+- **Avatares de entidade** (`<app-entity-avatar>`): quadrado arredondado que representa banco, empresa, conta ou categoria.
+  Mostra o logo (`imageUrl`; se a imagem falhar, cai para o próximo), senão o ícone do PrimeIcons tingido com a cor
+  (`color-mix` a 12% no fundo), senão as iniciais do nome. Contas usam o ícone do tipo (`ACCOUNT_TYPE_ICONS`).
+- **Chips de categoria** (`<app-category-chip>`): nome e ícone numa pílula tingida com a cor da categoria.
 - **`ThemeService`**: preferência `claro | escuro | sistema` (padrão: sistema), salva no `localStorage`, aplicada como classe
   `.app-dark` no `<html>`. Expõe um signal `isDark` usado pelos gráficos.
 - Regra: **cor só por token** (`var(--p-...)`, `var(--app-...)` ou utilitários do `tailwindcss-primeui`, como `bg-surface-0`,
@@ -681,8 +680,8 @@ providePrimeNG({
 
 ### 6.2 Layout
 
-- **Shell:** topbar (nome do app, alternância de tema, menu do usuário com Perfil/Sair) + menu lateral fixo no desktop e em
-  `p-drawer` no mobile. O menu é montado a partir de uma lista de itens com texto, ícone e rota. Item com `badge` (um
+- **Shell:** menu lateral escuro (`--app-sidebar-bg`) com a marca, fixo no desktop e em `p-drawer` no mobile; cabeçalho
+  só com alternância de tema e menu do usuário (Perfil/Sair; o nome some no celular); conteúdo limitado a `max-w-7xl`. O menu é montado a partir de uma lista de itens com texto, ícone e rota. Item com `badge` (um
   `Signal<number>`) mostra o contador quando o valor é maior que zero; hoje só "Importações" usa, com a fila pendente.
 - **Responsividade:** desktop é o uso principal, mas tudo precisa funcionar no celular. Tabelas com rolagem horizontal e colunas
   secundárias ocultas em telas pequenas; filtros em drawer.
@@ -794,7 +793,7 @@ Alinhadas ao roadmap e aos endpoints do backend (seções 6 e 7 do escopo-backen
 |---|---|---|
 | `/login`, `/register` | Login e cadastro, com botão "Entrar com o Google" | `POST /auth/login`, `POST /auth/register`, `POST /auth/google` |
 | `/esqueci-senha`, `/redefinir-senha?token=` | Pedido do link de redefinição e nova senha (destino do e-mail da API; também cria a senha de conta só-Google) | `POST /auth/forgot-password`, `POST /auth/reset-password` |
-| `/dashboard` | Seletor de mês, cards (saldo total, receitas, despesas, resultado), rosca de despesas por categoria | `GET /dashboard/summary?month=`, `GET /dashboard/expenses-by-category?month=` |
+| `/dashboard` | Seletor de mês, cards (saldo total, receitas, despesas, resultado), rosca de despesas por categoria, contas ativas com saldo atual (até 6) e últimos 5 lançamentos | `GET /dashboard/summary?month=`, `GET /dashboard/expenses-by-category?month=`, `GET /accounts?archived=false` + `GET /accounts/{id}/balance`, `GET /transactions?size=5&sort=transactionDate,desc` |
 | `/accounts` | CRUD de contas + saldo atual e projetado por conta | `/accounts`, `GET /accounts/{id}/balance` |
 | `/categories` | CRUD em árvore (categoria → subcategoria), abas Receita/Despesa | `/categories` (sem `GET /{id}` e sem `DELETE`) |
 | `/transactions` | Extrato filtrável (período, conta, categoria, tipo, status, descrição); criar receita/despesa/transferência; efetivar lançamento pendente | `/transactions`, `POST /transactions/transfers` |
@@ -899,7 +898,7 @@ Regras de tela que vêm do backend e precisam ser respeitadas na UI:
 |---|---|
 | Framework | Angular 21, standalone, signals, zoneless, OnPush em tudo |
 | UI | PrimeNG 21 (MIT), fixado na linha 21 |
-| Tema | Preset Aura customizado: Noir (primária monocromática) + surface `slate`; modo escuro por `.app-dark` (claro/escuro/sistema) |
+| Tema | Preset Aura customizado: primária índigo + surface `slate` (era Noir até a v0.5); modo escuro por `.app-dark` (claro/escuro/sistema) |
 | CSS | Tailwind v4 + `tailwindcss-primeui` só para layout; cores por token |
 | Gráficos | ngx-echarts com import modular e wrapper `<app-chart>` ligado ao tema |
 | Estado | Signals; sem biblioteca de estado |

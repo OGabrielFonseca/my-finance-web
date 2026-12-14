@@ -3,6 +3,15 @@ import type { LookupOption } from '@shared/crud/filter';
 export const ACCOUNT_TYPES = ['CHECKING', 'SAVINGS', 'WALLET', 'INVESTMENT', 'OTHER'] as const;
 export type AccountType = (typeof ACCOUNT_TYPES)[number];
 
+/** Ícone do PrimeIcons de cada tipo de conta (avatar quando não há logo do banco). */
+export const ACCOUNT_TYPE_ICONS: Record<AccountType, string> = {
+  CHECKING: 'pi pi-building-columns',
+  SAVINGS: 'pi pi-wallet',
+  WALLET: 'pi pi-money-bill',
+  INVESTMENT: 'pi pi-chart-line',
+  OTHER: 'pi pi-credit-card',
+};
+
 export interface Account {
   id: string;
   name: string;
