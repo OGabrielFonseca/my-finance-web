@@ -1,3 +1,4 @@
+import type { HttpContext } from '@angular/common/http';
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { environment } from '@env/environment';
@@ -8,6 +9,8 @@ import type { Observable } from 'rxjs';
 import type {
   ApproveRequest,
   ApproveResponse,
+  FileImportResult,
+  FilePreview,
   IgnoreRequest,
   ImportCount,
   ImportFilter,
@@ -18,8 +21,8 @@ import type {
 @Injectable({ providedIn: 'root' })
 export class ImportApiService {
   private readonly http = inject(HttpClient);
-  /** A fila é do provedor: /integrations/{provider}/imports (hoje só o Pluggy). */
-  private readonly url = `${environment.apiUrl}/integrations/pluggy/imports`;
+  /** Fila unificada: itens de todas as origens (Pluggy e arquivos). */
+  private readonly url = `${environment.apiUrl}/imports`;
 
   list(filter: Partial<ImportFilter>, page: PageRequest): Observable<PageResponse<ImportItem>> {
     return this.http.get<PageResponse<ImportItem>>(this.url, { params: toHttpParams(filter, page) });
@@ -37,4 +40,23 @@ export class ImportApiService {
   ignore(body: IgnoreRequest): Observable<unknown> {
     return this.http.post<unknown>(`${this.url}/ignore`, body);
   }
+
+  /** Lê o OFX e mostra o que será importado; não grava nada. */
+  previewFile(file: File, context?: HttpContext): Observable<FilePreview> {
+    return this.http.post<FilePreview>(`${this.url}/files/preview`, fileForm(file), { context });
+  }
+
+  /** Coloca as transações do OFX na fila, na conta (extrato) ou no cartão (fatura) informado. */
+  importFile(file: File, targetId: string, context?: HttpContext): Observable<FileImportResult> {
+    return this.http.post<FileImportResult>(`${this.url}/files`, fileForm(file), {
+      params: { targetId },
+      context,
+    });
+  }
+}
+
+function fileForm(file: File): FormData {
+  const form = new FormData();
+  form.append('file', file, file.name);
+  return form;
 }

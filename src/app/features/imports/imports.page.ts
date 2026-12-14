@@ -6,6 +6,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { FilterBarComponent } from '@shared/crud/filter';
 import type { FilterField, LookupOption } from '@shared/crud/filter';
 import { injectCrudList } from '@shared/crud/list';
+import { CrudActionsService } from '@shared/crud/page';
 import { EnumLabelPipe } from '@shared/i18n/enum-labels';
 import type { ApiError } from '@shared/data';
 import { EmptyStateComponent, MoneyComponent, NotifierService } from '@shared/ui';
@@ -24,12 +25,14 @@ import { ImportApiService } from './data/import-api.service';
 import { ImportCountStore } from './data/import-count.store';
 import type { ImportFilter, ImportItem } from './data/import.model';
 import {
+  IMPORT_SOURCES,
   IMPORT_STATUSES,
   defaultAsInvoicePayment,
   hasRecurringSuggestion,
   isInvoicePayment,
   toApproveRequest,
 } from './data/import.model';
+import { ImportFileDialogComponent } from './file/import-file-dialog.component';
 
 const PAGE_SIZE = 50;
 
@@ -61,6 +64,7 @@ export class ImportsPage implements OnInit {
   private readonly confirmation = inject(ConfirmationService);
   private readonly notifier = inject(NotifierService);
   private readonly categories = inject(ActiveCategoryLookupService);
+  private readonly crud = inject(CrudActionsService);
 
   /** Vindo do atalho "N pendentes na fila" da tela de integrações. */
   private readonly accountLinkId = inject(ActivatedRoute).snapshot.queryParamMap.get('accountLinkId');
@@ -91,6 +95,7 @@ export class ImportsPage implements OnInit {
     { key: 'accountLinkId', type: 'lookup', label: 'Conta do banco', options: this.linkedOptions },
     { key: 'period', type: 'dateRange', label: 'Período', fromKey: 'from', toKey: 'to' },
     { key: 'possibleTransfer', type: 'enum', label: 'Possível transferência', enumKey: 'yesNo', options: ['true'] },
+    { key: 'source', type: 'enum', label: 'Origem', enumKey: 'importSource', options: IMPORT_SOURCES },
   ];
 
   /** Seleção do lote (só itens pendentes podem ser selecionados). */
@@ -242,6 +247,13 @@ export class ImportsPage implements OnInit {
           this.afterChange();
         }),
     });
+  }
+
+  /** Envio de OFX: as transações novas entram na fila como pendentes. */
+  protected importFile(): void {
+    this.crud
+      .openForm(ImportFileDialogComponent, 'Importar arquivo')
+      .subscribe((imported) => imported && this.afterChange());
   }
 
   protected onLazyLoad(event: { first?: number | null; rows?: number | null }): void {

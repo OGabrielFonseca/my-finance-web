@@ -33,6 +33,7 @@ export const ENUM_LABELS = {
   operationType: { BUY: 'Compra', SELL: 'Venda', SPLIT: 'Desdobramento', BONUS: 'Bonificação' },
   indexer: { PRE: 'Pré-fixado', CDI: 'CDI', IPCA: 'IPCA', SELIC: 'Selic' },
   importStatus: { PENDING: 'Pendente', APPROVED: 'Aprovado', IGNORED: 'Ignorado' },
+  importSource: { PLUGGY: 'Pluggy', FILE: 'Arquivo' },
   yesNo: { true: 'Sim' },
   frequency: { MONTHLY: 'Mensal', WEEKLY: 'Semanal', YEARLY: 'Anual' },
   recurringStatus: { ACTIVE: 'Ativa', PAUSED: 'Pausada', ENDED: 'Encerrada' },

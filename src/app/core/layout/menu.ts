@@ -19,6 +19,7 @@ export function buildMenu(importPending: Signal<number>): readonly MenuEntry[] {
     { label: 'Categorias', icon: 'pi pi-tags', route: '/categories' },
     { label: 'Cartões', icon: 'pi pi-credit-card', route: '/credit-cards' },
     { label: 'Orçamentos', icon: 'pi pi-chart-bar', route: '/budgets' },
+    { label: 'Metas', icon: 'pi pi-flag', route: '/goals' },
     { label: 'Investimentos', icon: 'pi pi-chart-line', route: '/investments' },
     { label: 'Integrações', icon: 'pi pi-link', route: '/integrations' },
   ];

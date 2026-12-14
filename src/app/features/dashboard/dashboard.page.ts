@@ -6,6 +6,7 @@ import { AuthStoreService } from '@core/auth/auth-store.service';
 import { ThemeService } from '@core/theme/theme.service';
 import type { Account } from '@features/accounts';
 import { ACCOUNT_TYPE_ICONS } from '@features/accounts';
+import { GoalsSummaryComponent } from '@features/goals';
 import type { Transaction } from '@features/transactions';
 import { toLocalDate, toYearMonth } from '@shared/data';
 import { ChartComponent } from '@shared/ui/chart';
@@ -43,6 +44,7 @@ const firstOfMonth = (date: Date) => new Date(date.getFullYear(), date.getMonth(
     ChartComponent,
     EmptyStateComponent,
     EntityAvatarComponent,
+    GoalsSummaryComponent,
     MoneyComponent,
     StatCardComponent,
     Button,
