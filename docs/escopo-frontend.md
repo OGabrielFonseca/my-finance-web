@@ -1,6 +1,12 @@
 # MyFinance — Escopo inicial do Frontend (my-finance-web)
 
-> Versão 0.4 · 15/10/2026 · Documento vivo: atualizar conforme as decisões evoluírem.
+> Versão 0.5 · 14/12/2026 · Documento vivo: atualizar conforme as decisões evoluírem.
+>
+> **Mudanças na v0.5:** rotas `/esqueci-senha` e `/redefinir-senha` e troca de senha no perfil; pagar fatura escolhendo conta e
+> data e "Estornar pagamento" na fatura paga; transferência e ajuste de saldo podem ser excluídos no extrato; na fila, escolha
+> de lançar como pagamento de fatura, data da compra e valor da possível duplicata; lookups buscam todas as páginas; formulários
+> mostram a conta ou categoria arquivada do registro em edição. Banco que parou de atualizar na Pluggy aparece com erro
+> `CONNECTION_NEEDS_ATTENTION` (mensagem do backend pede para reconectar no Meu Pluggy).
 >
 > **Mudanças na v0.4:** login com conta Google (botão oficial do GIS, `POST /auth/google`); ver
 > `docs/superpowers/specs/2026-10-15-login-google-design.md`.
@@ -827,6 +833,8 @@ Alinhadas ao roadmap e aos endpoints do backend (seções 6 e 7 do escopo-backen
 Regras de tela que vêm do backend e precisam ser respeitadas na UI:
 - Lançamentos de cartão e de categoria de sistema não são editáveis em `/transactions`. Cartão e pagamento de fatura também não
   são excluídos ali (o pagamento é estornado na fatura); transferência aprovada na fila e ajuste de saldo podem ser excluídos.
+- Sincronização com erro `integration.CONNECTION_NEEDS_ATTENTION`: o banco parou de atualizar na Pluggy; o que já existia foi
+  importado e a UI mostra a mensagem do backend (reconectar ou autorizar de novo no Meu Pluggy).
 - Categoria de sistema não aparece nos seletores; categorias arquivadas só aparecem com o filtro "arquivados".
 - Na subcategoria o tipo é herdado do pai (campo desabilitado); tipo e pai não mudam na edição.
 - Compra no cartão não tem edição (excluir e criar de novo); fatura `CLOSED`/`PAID` não aceita compras.
