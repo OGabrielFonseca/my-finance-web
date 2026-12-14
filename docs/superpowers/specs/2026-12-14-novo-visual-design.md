@@ -43,10 +43,9 @@ Sem mudança de contrato com a API. As contas do dashboard usam `GET /accounts` 
   e aceitando o começo do nome ("Itaú" → "Itaú Unibanco"). O formulário de conta sugere os bancos do catálogo no campo
   Instituição, que continua livre. Sem catálogo (falha de rede), o avatar cai para o ícone do tipo de conta. A requisição
   usa um `HttpClient` sem interceptors: não leva o token nem mostra toast.
-- **Empresas (pendente de decisão):** a transação da Pluggy pode trazer `merchant` (nome, razão social, CNPJ, categoria),
-  sem logo e sem site. A API precisa expor `merchantName` no lançamento importado, e o logo viria de um serviço externo.
-  Opções: Logo.dev (busca por nome direto na URL da imagem; grátis e sem atribuição para uso pessoal) ou Brandfetch
-  (só por domínio, então a API teria que descobrir o site antes).
+- **Empresas (adiado, decisão do Gabriel em 14/12/2026):** por enquanto só logos de bancos. Nos lançamentos, o avatar
+  mostra o ícone da categoria. A transação da Pluggy pode trazer `merchant` (nome, razão social, CNPJ), sem logo e sem
+  site; se for retomado, as opções levantadas são Logo.dev (busca por nome na URL da imagem) e Brandfetch (só por domínio).
 
 ## Fora do escopo
 
