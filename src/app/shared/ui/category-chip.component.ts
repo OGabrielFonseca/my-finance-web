@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 
-const FALLBACK_COLOR = '#64748b';
+const FALLBACK_COLOR = 'var(--p-slate-500)';
 
 /** Nome da categoria em pílula tingida com a cor dela, com o ícone à esquerda. */
 @Component({

@@ -8,7 +8,7 @@ const SIZES: Record<AvatarSize, string> = {
   lg: 'size-10 rounded-xl text-sm',
 };
 const ICON_SIZES: Record<AvatarSize, string> = { sm: 'text-xs', md: 'text-sm', lg: 'text-base' };
-const FALLBACK_COLOR = '#64748b';
+const FALLBACK_COLOR = 'var(--p-slate-500)';
 
 /** Até duas iniciais de um nome ("Mercado Livre" → "ML", "uber" → "U"). */
 export function initials(name: string | null | undefined): string {
