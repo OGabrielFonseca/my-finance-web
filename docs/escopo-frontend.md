@@ -10,6 +10,10 @@
 > entidade (`app-entity-avatar`: logo → ícone → iniciais) e chips de categoria (`app-category-chip`) nas listas. O dashboard
 > ganhou contas com saldo atual e os últimos lançamentos. Logos de bancos e empresas ficam para a fase 2 (API).
 >
+> **Metas (14/12/2026):** rota `/goals` com cards por meta (progresso, valor guardado sobre o alvo, prazo e quanto guardar por
+> mês), aporte e retirada em diálogo, histórico de movimentações, arquivar/desarquivar; card "Metas" no dashboard com até 3 metas
+> em andamento. Aportes não mexem no saldo das contas. Spec: `docs/superpowers/specs/2026-12-14-metas-design.md`.
+>
 > **Mudanças na v0.5:** rotas `/esqueci-senha` e `/redefinir-senha` e troca de senha no perfil; pagar fatura escolhendo conta e
 > data e "Estornar pagamento" na fatura paga; transferência e ajuste de saldo podem ser excluídos no extrato; na fila, escolha
 > de lançar como pagamento de fatura, data da compra e valor da possível duplicata; lookups buscam todas as páginas; formulários
@@ -96,6 +100,7 @@ src/
 │   │   ├── transactions/
 │   │   ├── credit-cards/            # cartões, faturas, compras
 │   │   ├── budgets/
+│   │   ├── goals/                   # metas, aportes e retiradas, card do dashboard
 │   │   ├── investments/             # ativos, operações, proventos, carteira
 │   │   ├── integrations/            # credenciais da Pluggy, bancos conectados, sincronização, contas do banco e histórico
 │   │   └── imports/                 # fila de revisão das transações trazidas dos bancos (aprovar, ignorar, categoria)
@@ -810,6 +815,7 @@ Alinhadas ao roadmap e aos endpoints do backend (seções 6 e 7 do escopo-backen
 | `/credit-cards/:id` | Faturas do cartão, nova compra (à vista ou parcelada) | `GET /credit-cards/{id}/invoices`, `POST /credit-cards/{id}/purchases` |
 | `/credit-cards/:id/invoices/:invoiceId` | Lançamentos da fatura, fechar, pagar, excluir compra | `GET /credit-cards/{id}/invoices/{invoiceId}`, `GET /transactions?creditCardInvoiceId=`, `POST .../invoices/{invoiceId}/close`, `POST .../invoices/{invoiceId}/payment` (corpo opcional: `accountId`, `date`), `DELETE /credit-cards/{id}/purchases/{transactionId}` (todas as parcelas) |
 | `/budgets` | Orçamentos do mês com barra planejado × realizado (`spent`) | `/budgets?month=2026-10-01` (`LocalDate`, 1º dia do mês) |
+| `/goals` | Metas em cards (Ativas/Arquivadas), aporte/retirada, histórico em diálogo; card "Metas" no `/dashboard` | `/goals?archived=`, `PATCH /goals/{id}/archive` e `/unarchive`, `/goals/{id}/entries` |
 
 **Fase 3: investimentos**
 

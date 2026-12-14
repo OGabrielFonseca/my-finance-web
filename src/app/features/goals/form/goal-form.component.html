@@ -1,0 +1,41 @@
+<form [formGroup]="form" (ngSubmit)="submit.submit()" class="flex flex-col gap-4">
+  <app-field label="Nome" fieldId="goal-name" [control]="form.controls.name">
+    <input pInputText id="goal-name" formControlName="name" maxlength="100" placeholder="Ex.: Reserva de emergência" />
+  </app-field>
+
+  <app-field label="Ícone" fieldId="goal-icon" [control]="form.controls.icon">
+    <p-select
+      inputId="goal-icon"
+      formControlName="icon"
+      [options]="icons"
+      optionLabel="label"
+      optionValue="icon"
+      appendTo="body"
+    >
+      <ng-template #selectedItem let-item>
+        <span class="flex items-center gap-2"><i [class]="item.icon"></i>{{ item.label }}</span>
+      </ng-template>
+      <ng-template #item let-item>
+        <span class="flex items-center gap-2"><i [class]="item.icon"></i>{{ item.label }}</span>
+      </ng-template>
+    </p-select>
+  </app-field>
+
+  <app-field label="Valor da meta" fieldId="goal-target" [control]="form.controls.targetAmount">
+    <p-inputnumber inputId="goal-target" formControlName="targetAmount" mode="currency" currency="BRL" locale="pt-BR" />
+  </app-field>
+
+  <app-field label="Prazo (opcional)" fieldId="goal-date" [control]="form.controls.targetDate">
+    <p-datepicker
+      inputId="goal-date"
+      formControlName="targetDate"
+      dateFormat="dd/mm/yy"
+      [minDate]="minDate"
+      [showButtonBar]="true"
+      [fluid]="true"
+      appendTo="body"
+    />
+  </app-field>
+
+  <app-form-footer [submit]="submit" (cancelled)="ref.close(false)" />
+</form>
