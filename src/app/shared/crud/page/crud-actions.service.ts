@@ -6,7 +6,7 @@ import { Observable, map, of, tap } from 'rxjs';
 
 import { NotifierService } from '../../ui/notifier.service';
 
-export type ConfirmAction = 'archive' | 'delete' | 'close' | 'pay';
+export type ConfirmAction = 'archive' | 'delete' | 'close' | 'reversePayment';
 
 interface ConfirmTexts {
   header: string;
@@ -34,11 +34,12 @@ const CONFIRM_TEXTS: Record<ConfirmAction, ConfirmTexts> = {
     accept: 'Fechar',
     success: 'Fatura fechada.',
   },
-  pay: {
-    header: 'Pagar fatura',
-    message: (name) => `Pagar a fatura de ${name} hoje, pela conta de pagamento do cartão?`,
-    accept: 'Pagar',
-    success: 'Fatura paga.',
+  reversePayment: {
+    header: 'Estornar pagamento',
+    message: (name) =>
+      `Estornar o pagamento da fatura de ${name}? O lançamento de pagamento é excluído e a fatura volta a ficar em aberto.`,
+    accept: 'Estornar',
+    success: 'Pagamento estornado.',
   },
 };
 

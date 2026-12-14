@@ -10,7 +10,7 @@ import type { CategorySummary } from './category.model';
 export class ActiveCategoryLookupService extends LookupService<CategorySummary> {
   constructor() {
     const api = inject(CategoryApiService);
-    super(() => api.options({ archived: false }, { page: 0, size: MAX_PAGE_SIZE }));
+    super((page) => api.options({ archived: false }, { page, size: MAX_PAGE_SIZE }));
   }
 }
 
@@ -22,6 +22,6 @@ export class ActiveCategoryLookupService extends LookupService<CategorySummary> 
 export class AllCategoryLookupService extends LookupService<CategorySummary> {
   constructor() {
     const api = inject(CategoryApiService);
-    super(() => api.options({}, { page: 0, size: MAX_PAGE_SIZE }));
+    super((page) => api.options({}, { page, size: MAX_PAGE_SIZE }));
   }
 }

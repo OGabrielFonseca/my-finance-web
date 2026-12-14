@@ -10,6 +10,15 @@ export interface RegisterRequest {
 }
 
 /** ID token (credential) devolvido pelo Google Identity Services. */
+export interface ForgotPasswordRequest {
+  email: string;
+}
+
+export interface ResetPasswordRequest {
+  token: string;
+  newPassword: string;
+}
+
 export interface GoogleLoginRequest {
   idToken: string;
 }

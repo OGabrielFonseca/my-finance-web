@@ -787,11 +787,12 @@ Alinhadas ao roadmap e aos endpoints do backend (seções 6 e 7 do escopo-backen
 | Rota | Tela | Endpoints |
 |---|---|---|
 | `/login`, `/register` | Login e cadastro, com botão "Entrar com o Google" | `POST /auth/login`, `POST /auth/register`, `POST /auth/google` |
+| `/esqueci-senha`, `/redefinir-senha?token=` | Pedido do link de redefinição e nova senha (destino do e-mail da API; também cria a senha de conta só-Google) | `POST /auth/forgot-password`, `POST /auth/reset-password` |
 | `/dashboard` | Seletor de mês, cards (saldo total, receitas, despesas, resultado), rosca de despesas por categoria | `GET /dashboard/summary?month=`, `GET /dashboard/expenses-by-category?month=` |
 | `/accounts` | CRUD de contas + saldo atual e projetado por conta | `/accounts`, `GET /accounts/{id}/balance` |
 | `/categories` | CRUD em árvore (categoria → subcategoria), abas Receita/Despesa | `/categories` (sem `GET /{id}` e sem `DELETE`) |
 | `/transactions` | Extrato filtrável (período, conta, categoria, tipo, status, descrição); criar receita/despesa/transferência; efetivar lançamento pendente | `/transactions`, `POST /transactions/transfers` |
-| `/profile` | Dados do usuário | `GET/PUT /me` |
+| `/profile` | Dados do usuário e troca de senha | `GET/PUT /me`, `PUT /me/password` |
 
 **Fase 2: cartões e planejamento**
 
@@ -824,7 +825,8 @@ Alinhadas ao roadmap e aos endpoints do backend (seções 6 e 7 do escopo-backen
 | `/imports` | Fila de revisão: filtros por status, conta, período e possível transferência; aprovar ou ignorar, um a um ou em lote | `/imports`, `/imports/count`, `/imports/approve`, `/imports/ignore` |
 
 Regras de tela que vêm do backend e precisam ser respeitadas na UI:
-- Lançamentos de cartão e de categoria de sistema não são editáveis em `/transactions`: esconder editar/excluir e linkar para a fatura.
+- Lançamentos de cartão e de categoria de sistema não são editáveis em `/transactions`. Cartão e pagamento de fatura também não
+  são excluídos ali (o pagamento é estornado na fatura); transferência aprovada na fila e ajuste de saldo podem ser excluídos.
 - Categoria de sistema não aparece nos seletores; categorias arquivadas só aparecem com o filtro "arquivados".
 - Na subcategoria o tipo é herdado do pai (campo desabilitado); tipo e pai não mudam na edição.
 - Compra no cartão não tem edição (excluir e criar de novo); fatura `CLOSED`/`PAID` não aceita compras.
@@ -836,8 +838,8 @@ Regras de tela que vêm do backend e precisam ser respeitadas na UI:
 - **Tipo do lançamento não muda na edição** (`UpdateTransactionRequest` não tem `type`): o formulário desabilita o campo.
 - **Saldo por conta:** `AccountResponse` não traz saldo. A listagem de contas busca `/accounts/{id}/balance` para cada linha
   visível (N+1 aceito: são poucas contas). Se incomodar, pedir `currentBalance` na listagem (seção 15).
-- **Usuário sem categorias:** o seed de categorias padrão no cadastro ainda está pendente no backend. Enquanto isso, o formulário
-  de lançamento sem categorias mostra um estado vazio com link para `/categories`.
+- **Usuário sem categorias:** o cadastro já cria as categorias padrão; o estado vazio com link para `/categories` só aparece
+  se o usuário arquivar todas.
 - **Extrato sem totais:** a API não devolve totais do filtro (receitas, despesas e resultado do período). O extrato não mostra
   totais até existir o endpoint (seção 15); o front não soma páginas para isso.
 
@@ -918,7 +920,6 @@ Regras de tela que vêm do backend e precisam ser respeitadas na UI:
 
 | Pedido | Contorno atual no front |
 |---|---|
-| Seed de categorias padrão no `register` | Estado vazio com link para `/categories` |
 | Totais do filtro no extrato (receitas, despesas, resultado do período) | Extrato sem totais |
 | `currentBalance` na listagem de contas | Uma chamada a `/balance` por conta visível |
 | `GET /categories/{id}` | Formulário de edição recebe a linha da tabela |

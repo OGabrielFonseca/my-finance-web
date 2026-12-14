@@ -30,16 +30,20 @@ export class CategoryFormComponent {
   protected readonly ref = inject(DynamicDialogRef);
   protected readonly data = inject(DynamicDialogConfig).data as CategoryFormData;
 
-  protected readonly colors = CATEGORY_COLORS.map((value) => ({ value }));
-  protected readonly icons = CATEGORY_ICONS.map((value) => ({ value }));
-
   private readonly editing = this.data.category;
   private readonly parent = this.data.parent;
 
+  private readonly initialColor = this.editing?.color ?? this.parent?.color ?? CATEGORY_COLORS[0];
+  private readonly initialIcon = this.editing?.icon ?? this.parent?.icon ?? CATEGORY_ICONS[CATEGORY_ICONS.length - 1];
+
+  // As categorias padrão do cadastro usam cores e ícones fora da paleta; o valor atual entra na lista para aparecer.
+  protected readonly colors = withCurrent(CATEGORY_COLORS, this.initialColor).map((value) => ({ value }));
+  protected readonly icons = withCurrent(CATEGORY_ICONS, this.initialIcon).map((value) => ({ value }));
+
   protected readonly form = inject(NonNullableFormBuilder).group({
     name: [this.editing?.name ?? '', [Validators.required, Validators.maxLength(60)]],
-    color: [this.editing?.color ?? this.parent?.color ?? CATEGORY_COLORS[0]],
-    icon: [this.editing?.icon ?? this.parent?.icon ?? CATEGORY_ICONS[CATEGORY_ICONS.length - 1]],
+    color: [this.initialColor],
+    icon: [this.initialIcon],
   });
 
   protected readonly submit = injectFormSubmit(
@@ -53,4 +57,9 @@ export class CategoryFormComponent {
           ),
     () => this.ref.close(true),
   );
+}
+
+/** A lista com o valor atual no início, se ele não estiver nela. */
+function withCurrent(list: readonly string[], current: string): string[] {
+  return list.includes(current) ? [...list] : [current, ...list];
 }

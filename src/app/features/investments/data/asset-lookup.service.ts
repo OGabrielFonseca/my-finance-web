@@ -10,6 +10,6 @@ import type { AssetSummary } from './investment.model';
 export class AssetLookupService extends LookupService<AssetSummary> {
   constructor() {
     const api = inject(AssetApiService);
-    super(() => api.options({}, { page: 0, size: MAX_PAGE_SIZE }));
+    super((page) => api.options({}, { page, size: MAX_PAGE_SIZE }));
   }
 }

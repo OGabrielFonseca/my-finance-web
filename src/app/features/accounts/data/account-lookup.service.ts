@@ -10,6 +10,6 @@ import type { AccountSummary } from './account.model';
 export class AccountLookupService extends LookupService<AccountSummary> {
   constructor() {
     const api = inject(AccountApiService);
-    super(() => api.options({ archived: false }, { page: 0, size: MAX_PAGE_SIZE }));
+    super((page) => api.options({ archived: false }, { page, size: MAX_PAGE_SIZE }));
   }
 }

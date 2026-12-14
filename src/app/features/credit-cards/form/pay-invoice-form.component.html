@@ -1,0 +1,28 @@
+<form [formGroup]="form" (ngSubmit)="submit.submit()" class="flex flex-col gap-4">
+  <p class="m-0">
+    {{ 'Valor a pagar' }}: <strong><app-money [amount]="data.total" /></strong>
+  </p>
+
+  <app-field label="Conta" fieldId="pay-invoice-account" [control]="form.controls.accountId">
+    <p-select
+      inputId="pay-invoice-account"
+      formControlName="accountId"
+      [options]="accountOptions()"
+      optionLabel="label"
+      optionValue="value"
+      appendTo="body"
+    />
+  </app-field>
+
+  <app-field label="Data do pagamento" fieldId="pay-invoice-date" [control]="form.controls.date">
+    <p-datepicker
+      inputId="pay-invoice-date"
+      formControlName="date"
+      dateFormat="dd/mm/yy"
+      [showButtonBar]="true"
+      appendTo="body"
+    />
+  </app-field>
+
+  <app-form-footer [submit]="submit" (cancelled)="ref.close(false)" />
+</form>

@@ -1,18 +1,20 @@
 import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { AuthStoreService } from '@core/auth/auth-store.service';
 import { FieldComponent, injectFormSubmit } from '@shared/forms';
 import { NotifierService } from '@shared/ui';
 import { Button } from 'primeng/button';
 import { InputText } from 'primeng/inputtext';
 import { Message } from 'primeng/message';
+import { Password } from 'primeng/password';
 
 import { ProfileApiService } from './data/profile-api.service';
 
 @Component({
   selector: 'app-profile-page',
-  imports: [DatePipe, ReactiveFormsModule, FieldComponent, Button, InputText, Message],
+  imports: [DatePipe, ReactiveFormsModule, RouterLink, FieldComponent, Button, InputText, Message, Password],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './profile.page.html',
 })
@@ -32,6 +34,20 @@ export class ProfilePage {
     (user) => {
       this.auth.setUser(user);
       this.notifier.success('Salvo com sucesso.');
+    },
+  );
+
+  // Conta criada pelo Google não tem senha: a API responde 422 e a mensagem indica o "Esqueci a senha".
+  protected readonly passwordForm = inject(NonNullableFormBuilder).group({
+    currentPassword: ['', Validators.required],
+    newPassword: ['', [Validators.required, Validators.minLength(8), Validators.maxLength(72)]],
+  });
+  protected readonly passwordSubmit = injectFormSubmit(
+    this.passwordForm,
+    (value, context) => this.api.changePassword(value, context),
+    () => {
+      this.passwordForm.reset();
+      this.notifier.success('Senha alterada.');
     },
   );
 

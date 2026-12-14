@@ -38,6 +38,8 @@ export interface IntegrationLog {
   operation: string;
   level: LogLevel;
   message: string;
+  /** Dados extras do evento (ex.: resumo da sincronização); nulo quando não há. */
+  details: Record<string, unknown> | null;
   createdAt: string;
 }
 

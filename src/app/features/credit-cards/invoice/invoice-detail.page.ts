@@ -8,10 +8,13 @@ import { injectCrudList } from '@shared/crud/list';
 import { CrudActionsService } from '@shared/crud/page';
 import type { ColumnDef, RowActionDef, RowActionEvent } from '@shared/crud/table';
 import { CellDirective, DELETE_ACTION, DataTableComponent } from '@shared/crud/table';
+import { NotifierService } from '@shared/ui';
 import { Button } from 'primeng/button';
 
 import { CreditCardApiService } from '../data/credit-card-api.service';
 import type { Invoice } from '../data/credit-card.model';
+import type { PayInvoiceFormData } from '../form/pay-invoice-form.component';
+import { PayInvoiceFormComponent } from '../form/pay-invoice-form.component';
 
 /** Lançamentos de uma fatura. Só se exclui compra com a fatura aberta. */
 @Component({
@@ -24,6 +27,7 @@ export class InvoiceDetailPage {
   private readonly api = inject(CreditCardApiService);
   private readonly transactions = inject(TransactionApiService);
   private readonly crud = inject(CrudActionsService);
+  private readonly notifier = inject(NotifierService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   protected readonly cardId = this.route.snapshot.paramMap.get('id') ?? '';
@@ -71,8 +75,28 @@ export class InvoiceDetailPage {
   protected pay(): void {
     const invoice = this.invoice();
     if (!invoice) return;
+    this.api.get(this.cardId).subscribe((card) => {
+      const data: PayInvoiceFormData = {
+        cardId: this.cardId,
+        invoiceId: this.invoiceId,
+        total: invoice.total,
+        paymentAccountId: card.paymentAccount.id,
+      };
+      this.crud.openForm(PayInvoiceFormComponent, 'Pagar fatura', data).subscribe((saved) => {
+        if (!saved) return;
+        this.notifier.success('Fatura paga.');
+        this.refresh();
+      });
+    });
+  }
+
+  protected reversePayment(): void {
+    const invoice = this.invoice();
+    if (!invoice) return;
     this.crud
-      .confirmAndRun('pay', invoice.creditCard.name, () => this.api.pay(this.cardId, this.invoiceId))
+      .confirmAndRun('reversePayment', invoice.creditCard.name, () =>
+        this.api.reversePayment(this.cardId, this.invoiceId),
+      )
       .subscribe(() => this.refresh());
   }
 

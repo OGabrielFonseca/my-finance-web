@@ -76,6 +76,9 @@
                 @if (item.kind === 'CARD_PURCHASE' && item.installmentTotal && item.installmentTotal > 1) {
                   <span>{{ 'Parcela' }} {{ item.installmentNumber }}/{{ item.installmentTotal }}</span>
                 }
+                @if (item.kind === 'CARD_PURCHASE' && item.purchaseDate && item.purchaseDate !== item.date) {
+                  <span>{{ 'Compra em' }} {{ item.purchaseDate | date: 'dd/MM/yyyy' }}</span>
+                }
                 @if (item.kind === 'CARD_PURCHASE' && item.possibleDuplicatePurchase) {
                   <span class="text-warn"> <i class="pi pi-clone"></i> {{ 'Parecida com compra lançada à mão' }} </span>
                 }
@@ -97,7 +100,12 @@
                     routerLink="/transactions"
                     class="text-warn no-underline"
                     [attr.title]="
-                      'Possível duplicata de ' + duplicate.description + ' em ' + (duplicate.date | date: 'dd/MM/yyyy')
+                      'Possível duplicata de ' +
+                      duplicate.description +
+                      ' (' +
+                      (duplicate.amount | currency) +
+                      ') em ' +
+                      (duplicate.date | date: 'dd/MM/yyyy')
                     "
                   >
                     <i class="pi pi-clone"></i> {{ 'Possível duplicata' }}
@@ -112,6 +120,17 @@
           <td class="hidden md:table-cell">{{ item.card?.name ?? item.account?.name ?? '' }}</td>
           <td>
             @if (item.status === 'PENDING' && isInvoicePayment(item)) {
+              <div class="mb-2 flex items-center gap-2 text-sm">
+                <p-checkbox
+                  [inputId]="'as-payment-' + item.id"
+                  [binary]="true"
+                  [ngModel]="asPayment(item)"
+                  (ngModelChange)="setAsPayment(item, $event)"
+                />
+                <label [for]="'as-payment-' + item.id">{{ 'Lançar como pagamento de fatura' }}</label>
+              </div>
+            }
+            @if (item.status === 'PENDING' && asPayment(item)) {
               <span class="text-muted-color">{{ 'Pagamento de fatura' }}</span>
             } @else if (item.status === 'PENDING') {
               <p-select

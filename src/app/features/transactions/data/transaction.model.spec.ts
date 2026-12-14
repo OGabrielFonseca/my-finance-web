@@ -1,5 +1,5 @@
 import type { Transaction } from './transaction.model';
-import { readOnlyReason, statusForDate, toUpdateRequest } from './transaction.model';
+import { isDeletable, readOnlyReason, statusForDate, toUpdateRequest } from './transaction.model';
 
 const base: Transaction = {
   id: 't1',
@@ -27,6 +27,28 @@ describe('readOnlyReason', () => {
 
   it('categoria fora das opções conhecidas é de sistema', () => {
     expect(readOnlyReason(base, new Set(['outra']))).toBe('system');
+  });
+
+  it('pagamento de fatura tem motivo próprio', () => {
+    const payment = {
+      ...base,
+      category: {
+        id: 'p1',
+        name: 'Pagamento de fatura',
+        type: 'EXPENSE' as const,
+        color: null,
+        icon: null,
+        parentId: null,
+      },
+    };
+    expect(readOnlyReason(payment, new Set(['c1']))).toBe('payment');
+  });
+
+  it('só cartão e pagamento de fatura não podem ser excluídos', () => {
+    expect(isDeletable(null)).toBe(true);
+    expect(isDeletable('system')).toBe(true);
+    expect(isDeletable('payment')).toBe(false);
+    expect(isDeletable('card')).toBe(false);
   });
 
   it('editável quando a categoria é conhecida ou ainda não carregou', () => {

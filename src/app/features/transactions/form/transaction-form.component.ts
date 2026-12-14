@@ -7,6 +7,7 @@ import { RouterLink } from '@angular/router';
 import { AccountLookupService, toAccountOptions } from '@features/accounts';
 import { ActiveCategoryLookupService, toCategoryOptions } from '@features/categories';
 import { fromLocalDate, toLocalDate } from '@shared/data';
+import { withCurrentOption } from '@shared/crud/filter';
 import { FieldComponent } from '@shared/forms';
 import { FormFooterComponent } from '@shared/forms';
 import { injectFormSubmit } from '@shared/forms';
@@ -54,8 +55,13 @@ export class TransactionFormComponent {
   protected readonly data = inject(DynamicDialogConfig).data as TransactionFormData;
   private readonly transaction = this.data.transaction;
 
-  protected readonly accountOptions = computed(() => toAccountOptions(this.accountLookup.items()));
-  protected readonly categoryOptions = computed(() => toCategoryOptions(this.categoryLookup.items(), this.data.type));
+  // Na edição, conta e categoria arquivadas depois do lançamento continuam aparecendo (a API aceita mantê-las).
+  protected readonly accountOptions = computed(() =>
+    withCurrentOption(toAccountOptions(this.accountLookup.items()), this.transaction?.account),
+  );
+  protected readonly categoryOptions = computed(() =>
+    withCurrentOption(toCategoryOptions(this.categoryLookup.items(), this.data.type), this.transaction?.category),
+  );
   protected readonly noCategories = computed(() => this.categoryLookup.loaded() && !this.categoryOptions().length);
   protected readonly statusOptions = TRANSACTION_STATUSES.map((value) => ({
     value,

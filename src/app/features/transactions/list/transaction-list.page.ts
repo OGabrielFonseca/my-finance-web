@@ -2,7 +2,7 @@ import { EnumLabelPipe } from '@shared/i18n/enum-labels';
 import { enumLabel } from '@shared/i18n/enum-labels';
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { AccountLookupService, toAccountOptions } from '@features/accounts';
-import { ActiveCategoryLookupService, AllCategoryLookupService, toCategoryOptions } from '@features/categories';
+import { AllCategoryLookupService, toCategoryOptions } from '@features/categories';
 import { CellDirective } from '@shared/crud/table';
 import type { ColumnDef, RowActionDef, RowActionEvent } from '@shared/crud/table';
 import { DELETE_ACTION, EDIT_ACTION } from '@shared/crud/table';
@@ -21,16 +21,28 @@ import { Tag } from 'primeng/tag';
 
 import { TransactionApiService } from '../data/transaction-api.service';
 import type { ReadOnlyReason, Transaction, TransactionFilter } from '../data/transaction.model';
-import { TRANSACTION_STATUSES, TRANSACTION_TYPES, readOnlyReason, toUpdateRequest } from '../data/transaction.model';
+import {
+  TRANSACTION_STATUSES,
+  TRANSACTION_TYPES,
+  isDeletable,
+  readOnlyReason,
+  toUpdateRequest,
+} from '../data/transaction.model';
 import type { TransactionFormData } from '../form/transaction-form.component';
 import { TransactionFormComponent } from '../form/transaction-form.component';
 import { TransferFormComponent } from '../form/transfer-form.component';
 
 const READ_ONLY_LABELS: Record<ReadOnlyReason, string> = {
   card: 'Gerenciado pela fatura do cartão',
-  system: 'Gerado pela aplicação',
+  payment: 'Pagamento de fatura: para desfazer, estorne pela fatura do cartão',
+  system: 'Gerado pela aplicação: não é editável, mas pode ser excluído',
 };
 const CLEAR_ACTION = { id: 'clear', label: 'Efetivar', icon: 'pi pi-check' } as const;
+const NEW_TITLES: Record<'INCOME' | 'EXPENSE' | 'TRANSFER', string> = {
+  INCOME: 'Nova receita',
+  EXPENSE: 'Nova despesa',
+  TRANSFER: 'Nova transferência',
+};
 
 function currentMonth(): Partial<TransactionFilter> {
   const today = new Date();
@@ -60,7 +72,6 @@ export class TransactionListPage {
   private readonly api = inject(TransactionApiService);
   private readonly crud = inject(CrudActionsService);
   private readonly accountLookup = inject(AccountLookupService);
-  private readonly activeCategoryLookup = inject(ActiveCategoryLookupService);
   private readonly allCategoryLookup = inject(AllCategoryLookupService);
 
   /** Ids das categorias não-sistema; null enquanto não carregou. */
@@ -82,7 +93,8 @@ export class TransactionListPage {
       key: 'categoryId',
       type: 'lookup',
       label: 'Categoria',
-      options: computed(() => toCategoryOptions(this.activeCategoryLookup.items())),
+      // Inclui as arquivadas: o extrato também mostra lançamentos antigos.
+      options: computed(() => toCategoryOptions(this.allCategoryLookup.items())),
     },
     {
       key: 'type',
@@ -111,7 +123,7 @@ export class TransactionListPage {
   protected readonly actions: RowActionDef<Transaction>[] = [
     { ...EDIT_ACTION, visible: this.editable },
     { ...CLEAR_ACTION, visible: (t) => this.editable(t) && t.status === 'PENDING' },
-    { ...DELETE_ACTION, visible: this.editable },
+    { ...DELETE_ACTION, visible: (t) => isDeletable(readOnlyReason(t, this.knownCategoryIds())) },
   ];
   protected readonly newItems: MenuItem[] = (['INCOME', 'EXPENSE', 'TRANSFER'] as const).map((type) => ({
     label: enumLabel('transactionType', type),
@@ -127,7 +139,6 @@ export class TransactionListPage {
 
   constructor() {
     this.accountLookup.ensureLoaded();
-    this.activeCategoryLookup.ensureLoaded();
     this.allCategoryLookup.ensureLoaded();
   }
 
@@ -154,7 +165,7 @@ export class TransactionListPage {
   }
 
   private create(type: 'INCOME' | 'EXPENSE' | 'TRANSFER'): void {
-    const header = `transactions.newTitle.${type}`;
+    const header = NEW_TITLES[type];
     if (type === 'TRANSFER') this.reloadWhenSaved(this.crud.openForm(TransferFormComponent, header));
     else
       this.reloadWhenSaved(

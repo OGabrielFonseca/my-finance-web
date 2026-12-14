@@ -1,5 +1,5 @@
 import type { ImportItem } from './import.model';
-import { isInvoicePayment, toApproveRequest } from './import.model';
+import { defaultAsInvoicePayment, isInvoicePayment, toApproveRequest } from './import.model';
 
 function item(id: string, overrides: Partial<ImportItem> = {}): ImportItem {
   return {
@@ -65,6 +65,23 @@ describe('toApproveRequest', () => {
     expect(result.withoutCategory).toBe(0);
   });
 
+  it('sugestão de fatura escolhida como lançamento comum vai com categoria', () => {
+    const invoice = item('p', { suggestedInvoiceId: 'inv-1' });
+
+    const result = toApproveRequest([invoice], new Map([['p', 'cat-1']]), () => false);
+
+    expect(result.request.items).toEqual([{ id: 'p', categoryId: 'cat-1' }]);
+  });
+
+  it('sugestão de fatura como lançamento comum sem categoria fica de fora', () => {
+    const invoice = item('p', { suggestedInvoiceId: 'inv-1' });
+
+    const result = toApproveRequest([invoice], new Map(), () => false);
+
+    expect(result.request.items).toEqual([]);
+    expect(result.withoutCategory).toBe(1);
+  });
+
   it('compra de cartão sem categoria fica de fora', () => {
     const result = toApproveRequest([purchase('c')], new Map());
 
@@ -84,5 +101,19 @@ describe('isInvoicePayment', () => {
     expect(isInvoicePayment(item('a', { suggestedInvoiceId: 'inv' }))).toBe(true);
     expect(isInvoicePayment(item('b'))).toBe(false);
     expect(isInvoicePayment(purchase('c'))).toBe(false);
+  });
+});
+
+describe('defaultAsInvoicePayment', () => {
+  it('começa como pagamento só se a fatura sugerida ainda existe', () => {
+    const invoice = {
+      id: 'inv',
+      creditCard: { id: 'card-1', name: 'Nubank', brand: null },
+      total: 10,
+      dueDate: '2026-10-10',
+    };
+    expect(defaultAsInvoicePayment(item('a', { suggestedInvoiceId: 'inv', suggestedInvoice: invoice }))).toBe(true);
+    expect(defaultAsInvoicePayment(item('b', { suggestedInvoiceId: 'inv', suggestedInvoice: null }))).toBe(false);
+    expect(defaultAsInvoicePayment(item('c'))).toBe(false);
   });
 });

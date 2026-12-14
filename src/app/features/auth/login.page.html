@@ -31,6 +31,8 @@
 
       <p-button type="submit" [label]="'Entrar'" [loading]="submit.submitting()" [fluid]="true" />
 
+      <a routerLink="/esqueci-senha" class="text-center text-sm text-primary">{{ 'Esqueci a senha' }}</a>
+
       <app-google-sign-in text="signin_with" (signedIn)="goToApp()" />
 
       <a routerLink="/register" class="text-center text-sm text-primary">{{ 'Não tem conta? Cadastre-se' }}</a>

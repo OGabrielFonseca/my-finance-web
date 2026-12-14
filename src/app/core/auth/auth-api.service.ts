@@ -4,7 +4,15 @@ import { Injectable, inject } from '@angular/core';
 import { environment } from '@env/environment';
 import type { Observable } from 'rxjs';
 
-import type { GoogleLoginRequest, LoginRequest, RegisterRequest, TokenResponse, User } from './auth.model';
+import type {
+  ForgotPasswordRequest,
+  GoogleLoginRequest,
+  LoginRequest,
+  RegisterRequest,
+  ResetPasswordRequest,
+  TokenResponse,
+  User,
+} from './auth.model';
 
 @Injectable({ providedIn: 'root' })
 export class AuthApiService {
@@ -20,6 +28,15 @@ export class AuthApiService {
 
   google(body: GoogleLoginRequest, context?: HttpContext): Observable<TokenResponse> {
     return this.http.post<TokenResponse>(`${environment.apiUrl}/auth/google`, body, { context });
+  }
+
+  /** Sempre 202, exista ou não a conta (a API não revela quais e-mails estão cadastrados). */
+  forgotPassword(body: ForgotPasswordRequest, context?: HttpContext): Observable<null> {
+    return this.http.post<null>(`${environment.apiUrl}/auth/forgot-password`, body, { context });
+  }
+
+  resetPassword(body: ResetPasswordRequest, context?: HttpContext): Observable<null> {
+    return this.http.post<null>(`${environment.apiUrl}/auth/reset-password`, body, { context });
   }
 
   me(): Observable<User> {

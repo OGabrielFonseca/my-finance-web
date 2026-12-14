@@ -4,6 +4,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AccountLookupService, toAccountOptions } from '@features/accounts';
 import { fromLocalDate, toLocalDate } from '@shared/data';
+import { withCurrentOption } from '@shared/crud/filter';
 import { FieldComponent } from '@shared/forms';
 import { FormFooterComponent } from '@shared/forms';
 import { injectFormSubmit } from '@shared/forms';
@@ -44,7 +45,13 @@ export class TransferFormComponent {
   private readonly transaction = (inject(DynamicDialogConfig).data as { transaction?: Transaction } | undefined)
     ?.transaction;
 
-  protected readonly accountOptions = computed(() => toAccountOptions(this.accountLookup.items()));
+  // Na edição, contas arquivadas depois da transferência continuam aparecendo (a API aceita mantê-las).
+  protected readonly accountOptions = computed(() =>
+    withCurrentOption(
+      withCurrentOption(toAccountOptions(this.accountLookup.items()), this.transaction?.account),
+      this.transaction?.destinationAccount,
+    ),
+  );
   protected readonly statusOptions = TRANSACTION_STATUSES.map((value) => ({
     value,
     label: enumLabel('transactionStatus', value),

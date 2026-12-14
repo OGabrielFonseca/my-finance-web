@@ -35,7 +35,7 @@ export class BudgetListPage {
   protected readonly columns: ColumnDef<Budget>[] = [
     { field: 'category', key: 'category', header: 'Categoria', sortField: false },
     { field: 'amount', header: 'Planejado', type: 'money', align: 'right' },
-    { field: 'spent', header: 'Realizado', type: 'money', align: 'right', hideOnMobile: true },
+    { field: 'spent', header: 'Realizado', type: 'money', align: 'right', sortField: false, hideOnMobile: true },
     { field: 'spent', key: 'progress', header: 'Progresso', sortField: false, width: '14rem' },
   ];
   protected readonly actions: RowActionDef<Budget>[] = [EDIT_ACTION, DELETE_ACTION];
