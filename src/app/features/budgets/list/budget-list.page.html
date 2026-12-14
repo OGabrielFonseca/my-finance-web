@@ -14,9 +14,9 @@
 
   <app-data-table [columns]="columns" [list]="list" [actions]="actions" (action)="onAction($event)">
     <ng-template appCell="category" let-row>
-      <span class="flex items-center gap-2">
-        <span class="inline-block size-3 shrink-0 rounded-full" [style.background]="row.category.color"></span>
-        {{ row.category.name }}
+      <span class="flex items-center gap-3">
+        <app-entity-avatar [name]="row.category.name" [icon]="row.category.icon" [color]="row.category.color" />
+        <span class="font-medium">{{ row.category.name }}</span>
       </span>
     </ng-template>
     <ng-template appCell="progress" let-row>

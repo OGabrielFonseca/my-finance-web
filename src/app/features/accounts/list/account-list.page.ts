@@ -9,14 +9,14 @@ import { CrudPageComponent } from '@shared/crud/page';
 import { DataTableComponent } from '@shared/crud/table';
 import type { FilterField } from '@shared/crud/filter';
 import { FilterBarComponent } from '@shared/crud/filter';
-import { MoneyComponent } from '@shared/ui';
+import { EntityAvatarComponent, MoneyComponent } from '@shared/ui';
 import { Skeleton } from 'primeng/skeleton';
 import { forkJoin } from 'rxjs';
 
 import { AccountApiService } from '../data/account-api.service';
 import { AccountLookupService } from '../data/account-lookup.service';
 import type { Account, AccountBalance, AccountFilter } from '../data/account.model';
-import { ACCOUNT_TYPES } from '../data/account.model';
+import { ACCOUNT_TYPE_ICONS, ACCOUNT_TYPES } from '../data/account.model';
 import { AccountFormComponent } from '../form/account-form.component';
 
 @Component({
@@ -27,6 +27,7 @@ import { AccountFormComponent } from '../form/account-form.component';
     CrudPageComponent,
     DataTableComponent,
     FilterBarComponent,
+    EntityAvatarComponent,
     MoneyComponent,
     Skeleton,
   ],
@@ -44,6 +45,7 @@ export class AccountListPage {
     { key: 'type', type: 'enum', label: 'Tipo', enumKey: 'accountType', options: ACCOUNT_TYPES },
     { key: 'archived', type: 'boolean', label: 'Somente arquivados' },
   ];
+  protected readonly typeIcon = (account: Account) => ACCOUNT_TYPE_ICONS[account.type];
   protected readonly columns: ColumnDef<Account>[] = [
     { field: 'name', header: 'Nome' },
     { field: 'type', header: 'Tipo', type: 'enum', enumKey: 'accountType' },

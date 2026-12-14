@@ -9,7 +9,7 @@
     <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
       <app-stat-card label="Custo total" icon="pi pi-wallet" [value]="p.totalCost" />
 
-      <section class="rounded-border border border-surface bg-surface-0 p-4 dark:bg-surface-900">
+      <section class="app-surface p-4">
         <h2 class="m-0 mb-2 text-lg font-semibold">{{ 'Distribuição por classe' }}</h2>
         @if (p.allocation.length) {
           <app-chart [options]="chartOptions()" [dark]="theme.isDark()" height="14rem" />
@@ -27,7 +27,7 @@
       </section>
     </div>
 
-    <section class="overflow-x-auto rounded-border border border-surface bg-surface-0 dark:bg-surface-900">
+    <section class="overflow-x-auto app-surface">
       <table class="w-full text-sm">
         <thead>
           <tr class="text-left text-muted-color">

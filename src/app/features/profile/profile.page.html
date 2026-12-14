@@ -4,7 +4,7 @@
     <p class="m-0 text-muted-color">{{ 'Dados da sua conta.' }}</p>
   </header>
 
-  <section class="rounded-border border border-surface bg-surface-0 p-6 dark:bg-surface-900">
+  <section class="app-surface p-6">
     <form [formGroup]="form" (ngSubmit)="submit.submit()" class="flex flex-col gap-4">
       <app-field label="Nome" fieldId="profile-name" [control]="form.controls.name">
         <input pInputText id="profile-name" type="text" autocomplete="name" formControlName="name" />
@@ -26,7 +26,7 @@
     </form>
   </section>
 
-  <section class="rounded-border border border-surface bg-surface-0 p-6 dark:bg-surface-900">
+  <section class="app-surface p-6">
     <h2 class="m-0 mb-4 text-lg font-semibold">{{ 'Trocar senha' }}</h2>
     <form [formGroup]="passwordForm" (ngSubmit)="passwordSubmit.submit()" class="flex flex-col gap-4">
       <app-field
