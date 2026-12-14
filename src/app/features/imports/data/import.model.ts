@@ -6,6 +6,10 @@ export type ImportStatus = (typeof IMPORT_STATUSES)[number];
 
 export type ImportKind = 'ACCOUNT_TRANSACTION' | 'CARD_PURCHASE';
 
+/** Origem do item na fila unificada: banco conectado (Pluggy) ou arquivo enviado. */
+export const IMPORT_SOURCES = ['PLUGGY', 'FILE'] as const;
+export type ImportSource = (typeof IMPORT_SOURCES)[number];
+
 /** Fatura que uma saída de conta pode pagar (pedido P3 ao backend: ausente até o backend entregar). */
 export interface SuggestedInvoice {
   id: string;
@@ -41,6 +45,8 @@ export interface ImportItem {
   possibleDuplicatePurchase: boolean;
   /** Data da compra no cartão informada pelo banco (CARD_PURCHASE); a data do item é a da parcela. */
   purchaseDate?: string | null;
+  /** Origem do item (fila unificada, /imports). */
+  source?: ImportSource | null;
 }
 
 /** Query params de GET /imports. `from`/`to` vêm do período; `accountLinkId` é o vínculo da conta de origem. */
@@ -50,6 +56,7 @@ export interface ImportFilter {
   possibleTransfer: 'true';
   from: string;
   to: string;
+  source: ImportSource;
 }
 
 export interface ApproveItem {
@@ -116,4 +123,41 @@ export function isInvoicePayment(item: ImportItem): boolean {
  */
 export function defaultAsInvoicePayment(item: ImportItem): boolean {
   return isInvoicePayment(item) && item.suggestedInvoice !== null;
+}
+
+/** Tipo do extrato lido do OFX: extrato de conta ou fatura de cartão. */
+export type FileKind = 'ACCOUNT' | 'CREDIT_CARD';
+
+/** POST /imports/files/preview: o que o arquivo traz, sem gravar nada. */
+export interface FilePreview {
+  kind: FileKind;
+  institution: string | null;
+  /** Número da conta mascarado ("•••• 1234"). */
+  accountId: string | null;
+  from: string | null;
+  to: string | null;
+  transactions: number;
+  /** Mais de um extrato no arquivo: só o primeiro é importado. */
+  statements: number;
+  /** Conta ou cartão que já recebeu este número de conta. */
+  suggestedTargetId: string | null;
+}
+
+/** POST /imports/files. */
+export interface FileImportResult {
+  created: number;
+  alreadyImported: number;
+  skipped: number;
+}
+
+function plural(count: number, one: string, many: string): string {
+  return `${count} ${count === 1 ? one : many}`;
+}
+
+/** Texto do aviso depois do envio: "3 itens na fila · 2 já estavam na fila · 1 linha ignorada". */
+export function fileImportSummary(result: FileImportResult): string {
+  const parts = [plural(result.created, 'item novo na fila', 'itens novos na fila')];
+  if (result.alreadyImported) parts.push(plural(result.alreadyImported, 'já estava na fila', 'já estavam na fila'));
+  if (result.skipped) parts.push(plural(result.skipped, 'linha ignorada', 'linhas ignoradas'));
+  return parts.join(' · ');
 }

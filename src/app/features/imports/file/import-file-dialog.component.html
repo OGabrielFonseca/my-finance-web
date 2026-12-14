@@ -1,0 +1,77 @@
+<form [formGroup]="form" (ngSubmit)="submit.submit()" class="flex flex-col gap-4">
+  <div class="flex flex-col gap-2">
+    <input #picker type="file" accept=".ofx,.OFX" class="hidden" (change)="onFile($event)" />
+    <div class="flex flex-wrap items-center gap-3">
+      <p-button
+        type="button"
+        icon="pi pi-upload"
+        severity="secondary"
+        [label]="file() ? 'Trocar arquivo' : 'Escolher arquivo OFX'"
+        [loading]="reading()"
+        (onClick)="picker.click()"
+      />
+      @if (file(); as chosen) {
+        <span class="text-sm break-all text-muted-color">{{ chosen.name }}</span>
+      }
+    </div>
+    <p class="m-0 text-sm text-muted-color">
+      {{ 'Extrato da conta ou fatura do cartão, exportado do app ou site do banco.' }}
+    </p>
+  </div>
+
+  @if (readError(); as message) {
+    <p-message severity="error">{{ message }}</p-message>
+  }
+
+  @if (preview(); as read) {
+    <div class="flex flex-col gap-1 rounded-border border border-surface p-3 text-sm">
+      <span class="font-medium">
+        {{ read.kind === 'CREDIT_CARD' ? 'Fatura de cartão' : 'Extrato de conta' }}
+        @if (read.institution) {
+          · {{ read.institution }}
+        }
+        @if (read.accountId) {
+          · {{ read.accountId }}
+        }
+      </span>
+      <span class="text-muted-color">
+        {{ read.transactions }} {{ read.transactions === 1 ? 'transação' : 'transações' }}
+        @if (read.from && read.to) {
+          · {{ read.from | date: 'dd/MM/yyyy' }} {{ 'a' }} {{ read.to | date: 'dd/MM/yyyy' }}
+        }
+      </span>
+    </div>
+
+    @if (read.statements > 1) {
+      <p-message severity="warn">
+        {{ 'O arquivo tem ' + read.statements + ' extratos. Só o primeiro será importado.' }}
+      </p-message>
+    }
+
+    <app-field
+      [label]="isCard() ? 'Cartão de destino' : 'Conta de destino'"
+      fieldId="import-file-target"
+      [control]="form.controls.targetId"
+    >
+      <p-select
+        inputId="import-file-target"
+        formControlName="targetId"
+        [options]="targetOptions()"
+        optionLabel="label"
+        optionValue="value"
+        [placeholder]="isCard() ? 'Escolha o cartão' : 'Escolha a conta'"
+        appendTo="body"
+      />
+    </app-field>
+
+    <p class="m-0 text-sm text-muted-color">
+      {{
+        isCard()
+          ? 'As compras entram na fila de revisão; pagamentos e estornos da fatura ficam de fora.'
+          : 'As transações entram na fila de revisão. Reenviar o mesmo arquivo não duplica nada.'
+      }}
+    </p>
+  }
+
+  <app-form-footer [submit]="submit" submitLabel="Importar" (cancelled)="ref.close(false)" />
+</form>

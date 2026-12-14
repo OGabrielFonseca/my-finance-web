@@ -1,6 +1,9 @@
 # MyFinance — Escopo inicial do Frontend (my-finance-web)
 
-> Versão 0.5 · 14/12/2026 · Documento vivo: atualizar conforme as decisões evoluírem.
+> Versão 0.6 · 14/12/2026 · Documento vivo: atualizar conforme as decisões evoluírem.
+>
+> **Mudanças na v0.6:** fila de importações unificada (`/imports`, Pluggy e arquivos, filtro "Origem") e botão "Importar
+> arquivo" para extratos e faturas em OFX (API v0.13).
 >
 > **Mudanças na v0.5:** rotas `/esqueci-senha` e `/redefinir-senha` e troca de senha no perfil; pagar fatura escolhendo conta e
 > data e "Estornar pagamento" na fatura paga; transferência e ajuste de saldo podem ser excluídos no extrato; na fila, escolha
@@ -828,7 +831,13 @@ Alinhadas ao roadmap e aos endpoints do backend (seções 6 e 7 do escopo-backen
 
 | Rota | Tela | Endpoints |
 |---|---|---|
-| `/imports` | Fila de revisão: filtros por status, conta, período e possível transferência; aprovar ou ignorar, um a um ou em lote | `/imports`, `/imports/count`, `/imports/approve`, `/imports/ignore` |
+| `/imports` | Fila de revisão unificada (Pluggy e arquivos): filtros por status, conta, período, possível transferência e origem; aprovar ou ignorar, um a um ou em lote; botão "Importar arquivo" (OFX) | `/imports`, `/imports/count`, `/imports/approve`, `/imports/ignore`, `/imports/files/preview`, `/imports/files` |
+
+Importar arquivo (spec da API `docs/superpowers/specs/2026-12-14-importacao-ofx-design.md`, v0.13): diálogo que lê o `.ofx`
+(`/imports/files/preview`: tipo, banco, conta mascarada, período, quantidade, aviso de vários extratos), pede a conta (extrato) ou o
+cartão (fatura) de destino, pré-selecionado quando o número de conta já foi visto, e envia (`/imports/files`). O aviso final diz
+quantos itens entraram, quantos já estavam na fila e quantas linhas foram ignoradas. Arquivo acima de 5 MB nem é enviado. Item de
+arquivo aparece na fila com a marca "Arquivo" (`source = FILE`).
 
 Regras de tela que vêm do backend e precisam ser respeitadas na UI:
 - Lançamentos de cartão e de categoria de sistema não são editáveis em `/transactions`. Cartão e pagamento de fatura também não
@@ -891,7 +900,7 @@ Regras de tela que vêm do backend e precisam ser respeitadas na UI:
 | **1. MVP financeiro** | Contas, categorias, lançamentos e transferências, dashboard mensal, perfil |
 | **2. Cartões e planejamento** | Cartões, faturas, compras parceladas, pagamento de fatura, orçamentos |
 | **3. Investimentos** | Ativos, operações, proventos, carteira |
-| **4. Evoluções** | Segundo idioma (`en`), PWA/instalável, importação OFX/CSV (quando houver API), relatórios anuais, migração para Angular 22 + PrimeNG 22 (licença Community) |
+| **4. Evoluções** | Segundo idioma (`en`), PWA/instalável, importação CSV/PDF (quando houver API), relatórios anuais, migração para Angular 22 + PrimeNG 22 (licença Community) |
 
 ## 15. Decisões
 

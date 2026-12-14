@@ -1,9 +1,12 @@
 <section class="flex flex-col gap-4">
-  <header class="flex flex-col gap-1">
-    <h1 class="m-0 text-2xl font-semibold">{{ 'Importações' }}</h1>
-    <p class="m-0 text-muted-color">
-      {{ 'Revise os lançamentos trazidos dos bancos. Nada entra nas contas antes de você aprovar.' }}
-    </p>
+  <header class="flex flex-wrap items-start justify-between gap-3">
+    <div class="flex flex-col gap-1">
+      <h1 class="m-0 text-2xl font-semibold">{{ 'Importações' }}</h1>
+      <p class="m-0 text-muted-color">
+        {{ 'Revise os lançamentos trazidos dos bancos e dos arquivos. Nada entra nas contas antes de você aprovar.' }}
+      </p>
+    </div>
+    <p-button icon="pi pi-upload" [label]="'Importar arquivo'" (onClick)="importFile()" />
   </header>
 
   <app-filter-bar [fields]="filters" [initial]="initialFilter" (changed)="list.setFilter($event)" />
@@ -63,6 +66,9 @@
             <div class="flex flex-col">
               <span>{{ item.description }}</span>
               <span class="flex flex-wrap items-center gap-2 text-sm text-muted-color">
+                @if (item.source === 'FILE') {
+                  <span title="Importado de arquivo"><i class="pi pi-file"></i> {{ 'Arquivo' }}</span>
+                }
                 @if (item.externalCategoryName) {
                   <span [attr.title]="'Categoria no banco: ' + item.externalCategoryName">
                     <i class="pi pi-tag"></i> {{ item.externalCategoryName }}
