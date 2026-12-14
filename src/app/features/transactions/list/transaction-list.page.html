@@ -18,6 +18,9 @@
         @if (t.installmentTotal) {
           <small class="text-muted-color">{{ t.installmentNumber }}/{{ t.installmentTotal }}</small>
         }
+        @if (t.recurringRuleId) {
+          <i class="pi pi-replay text-xs text-muted-color" title="Recorrente" aria-label="Recorrente"></i>
+        }
         @if (readOnly(t); as reason) {
           <i
             class="pi pi-lock text-xs text-muted-color"
@@ -37,7 +40,12 @@
     </ng-template>
 
     <ng-template appCell="account" let-t>
-      {{ t.account.name }}
+      <!-- Compra no cartão não tem conta: a API devolve account nulo -->
+      @if (t.account; as account) {
+        {{ account.name }}
+      } @else {
+        <span class="text-muted-color"><i class="pi pi-credit-card text-xs"></i> {{ 'Cartão de crédito' }}</span>
+      }
       @if (t.destinationAccount; as destination) {
         <i class="pi pi-arrow-right mx-1 text-xs text-muted-color"></i>
         {{ destination.name }}

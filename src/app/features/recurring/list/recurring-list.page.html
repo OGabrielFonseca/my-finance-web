@@ -1,0 +1,51 @@
+<app-crud-page title="Recorrentes" (create)="openForm()">
+  @if (summary(); as s) {
+    <div class="mb-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <app-stat-card label="Despesas fixas por mês" icon="pi pi-arrow-down" kind="EXPENSE" [value]="s.monthlyExpense" />
+      <app-stat-card label="Receitas fixas por mês" icon="pi pi-arrow-up" kind="INCOME" [value]="s.monthlyIncome" />
+    </div>
+    <p class="m-0 mb-4 text-sm text-muted-color">
+      {{ s.activeCount }} {{ s.activeCount === 1 ? 'regra ativa' : 'regras ativas' }}. Os lançamentos em conta aparecem
+      como pendentes até o fim do mês seguinte; no cartão, a compra entra no dia da cobrança.
+    </p>
+  }
+
+  <app-filter-bar [fields]="filters" (changed)="onFilter($event)" />
+
+  <app-data-table [columns]="columns" [list]="list" [actions]="actions" (action)="onAction($event)">
+    <ng-template appCell="description" let-rule>
+      <span class="flex items-center gap-3">
+        <app-entity-avatar [name]="rule.description" [icon]="rule.category.icon" [color]="rule.category.color" />
+        <span class="font-medium">{{ rule.description }}</span>
+      </span>
+    </ng-template>
+
+    <ng-template appCell="amount" let-rule>
+      <span class="font-semibold"><app-money [amount]="rule.amount" [kind]="rule.type" /></span>
+    </ng-template>
+
+    <ng-template appCell="frequency" let-rule>
+      {{ frequencyText(rule.frequency, rule.startDate) }}
+    </ng-template>
+
+    <ng-template appCell="where" let-rule>
+      @if (rule.creditCard; as card) {
+        <span class="flex items-center gap-2"><i class="pi pi-credit-card text-muted-color"></i>{{ card.name }}</span>
+      } @else if (rule.account; as account) {
+        <span class="flex items-center gap-2"><i class="pi pi-wallet text-muted-color"></i>{{ account.name }}</span>
+      }
+    </ng-template>
+
+    <ng-template appCell="category" let-rule>
+      <app-category-chip [name]="rule.category.name" [color]="rule.category.color" [icon]="rule.category.icon" />
+    </ng-template>
+
+    <ng-template appCell="next" let-rule>
+      {{ rule.nextOccurrence ? (rule.nextOccurrence | date: 'dd/MM/yyyy') : '—' }}
+    </ng-template>
+
+    <ng-template appCell="status" let-rule>
+      <p-tag [severity]="severityOf(rule.status)" [value]="rule.status | enumLabel: 'recurringStatus'" />
+    </ng-template>
+  </app-data-table>
+</app-crud-page>

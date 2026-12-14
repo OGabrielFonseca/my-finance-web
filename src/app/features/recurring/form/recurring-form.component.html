@@ -1,0 +1,142 @@
+<form [formGroup]="form" (ngSubmit)="submit.submit()" class="flex flex-col gap-4">
+  @if (data.rule) {
+    <p-message severity="info" size="small">
+      {{ 'Os lançamentos pendentes a partir de hoje serão refeitos com os novos valores. Os já efetivados não mudam.' }}
+    </p-message>
+  }
+
+  <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+    <app-field label="Onde" fieldId="rec-where" [control]="form.controls.where">
+      <p-selectbutton
+        inputId="rec-where"
+        formControlName="where"
+        [options]="whereOptions"
+        optionLabel="label"
+        optionValue="value"
+        [allowEmpty]="false"
+      />
+    </app-field>
+
+    <app-field label="Tipo" fieldId="rec-type" [control]="form.controls.type">
+      <p-selectbutton
+        inputId="rec-type"
+        formControlName="type"
+        [options]="typeOptions"
+        optionLabel="label"
+        optionValue="value"
+        [allowEmpty]="false"
+      />
+      @if (where() === 'CARD') {
+        <small class="text-muted-color">{{ 'No cartão, só despesa.' }}</small>
+      }
+    </app-field>
+  </div>
+
+  <app-field label="Descrição" fieldId="rec-description" [control]="form.controls.description">
+    <input pInputText id="rec-description" formControlName="description" placeholder="Ex.: Aluguel, Netflix, Salário" />
+  </app-field>
+
+  <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+    <app-field label="Valor" fieldId="rec-amount" [control]="form.controls.amount">
+      <p-inputnumber
+        inputId="rec-amount"
+        formControlName="amount"
+        mode="currency"
+        currency="BRL"
+        locale="pt-BR"
+        [min]="0.01"
+        [fluid]="true"
+      />
+    </app-field>
+
+    @if (where() === 'CARD') {
+      <app-field label="Cartão" fieldId="rec-card" [control]="form.controls.creditCardId">
+        <p-select
+          inputId="rec-card"
+          formControlName="creditCardId"
+          [options]="cardOptions()"
+          optionLabel="label"
+          optionValue="value"
+          [placeholder]="'Selecione'"
+          appendTo="body"
+        />
+      </app-field>
+    } @else {
+      <app-field label="Conta" fieldId="rec-account" [control]="form.controls.accountId">
+        <p-select
+          inputId="rec-account"
+          formControlName="accountId"
+          [options]="accountOptions()"
+          optionLabel="label"
+          optionValue="value"
+          [placeholder]="'Selecione'"
+          appendTo="body"
+        />
+      </app-field>
+    }
+  </div>
+
+  <app-field label="Categoria" fieldId="rec-category" [control]="form.controls.categoryId">
+    <p-select
+      inputId="rec-category"
+      formControlName="categoryId"
+      [options]="categoryOptions()"
+      optionLabel="label"
+      optionValue="value"
+      [filter]="true"
+      filterBy="label"
+      [placeholder]="'Selecione'"
+      appendTo="body"
+    >
+      <ng-template #item let-option>
+        <span class="flex items-center gap-2" [style.padding-left.rem]="(option.depth ?? 0) * 1.25">
+          <span class="inline-block size-3 rounded-full" [style.background]="option.color"></span>
+          {{ option.label }}
+        </span>
+      </ng-template>
+    </p-select>
+  </app-field>
+
+  <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+    <app-field label="Frequência" fieldId="rec-frequency" [control]="form.controls.frequency">
+      <p-select
+        inputId="rec-frequency"
+        formControlName="frequency"
+        [options]="frequencyOptions"
+        optionLabel="label"
+        optionValue="value"
+        appendTo="body"
+      />
+    </app-field>
+
+    <app-field label="Início" fieldId="rec-start" [control]="form.controls.startDate">
+      <p-datepicker
+        inputId="rec-start"
+        formControlName="startDate"
+        dateFormat="dd/mm/yy"
+        [fluid]="true"
+        appendTo="body"
+      />
+    </app-field>
+
+    <app-field label="Fim (opcional)" fieldId="rec-end" [control]="form.controls.endDate">
+      <p-datepicker
+        inputId="rec-end"
+        formControlName="endDate"
+        dateFormat="dd/mm/yy"
+        [showClear]="true"
+        [fluid]="true"
+        appendTo="body"
+      />
+    </app-field>
+  </div>
+  <small class="-mt-2 text-muted-color">
+    {{ anchorText() }}. {{ 'Nada é lançado antes de hoje, mesmo com início no passado.' }}
+  </small>
+
+  <app-field label="Observações" fieldId="rec-notes" [control]="form.controls.notes">
+    <textarea pTextarea id="rec-notes" formControlName="notes" rows="2" [autoResize]="true"></textarea>
+  </app-field>
+
+  <app-form-footer [submit]="submit" (cancelled)="ref.close(false)" />
+</form>

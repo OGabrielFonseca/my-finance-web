@@ -13,6 +13,7 @@ export function buildMenu(importPending: Signal<number>): readonly MenuEntry[] {
   return [
     { label: 'Dashboard', icon: 'pi pi-chart-pie', route: '/dashboard' },
     { label: 'Lançamentos', icon: 'pi pi-list', route: '/transactions' },
+    { label: 'Recorrentes', icon: 'pi pi-replay', route: '/recurring' },
     { label: 'Importações', icon: 'pi pi-inbox', route: '/imports', badge: importPending },
     { label: 'Contas', icon: 'pi pi-wallet', route: '/accounts' },
     { label: 'Categorias', icon: 'pi pi-tags', route: '/categories' },

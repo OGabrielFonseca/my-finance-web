@@ -6,7 +6,7 @@ import { Observable, map, of, tap } from 'rxjs';
 
 import { NotifierService } from '../../ui/notifier.service';
 
-export type ConfirmAction = 'archive' | 'delete' | 'close' | 'reversePayment';
+export type ConfirmAction = 'archive' | 'delete' | 'close' | 'reversePayment' | 'deleteRecurring';
 
 interface ConfirmTexts {
   header: string;
@@ -40,6 +40,13 @@ const CONFIRM_TEXTS: Record<ConfirmAction, ConfirmTexts> = {
       `Estornar o pagamento da fatura de ${name}? O lançamento de pagamento é excluído e a fatura volta a ficar em aberto.`,
     accept: 'Estornar',
     success: 'Pagamento estornado.',
+  },
+  deleteRecurring: {
+    header: 'Excluir recorrência',
+    message: (name) =>
+      `Excluir a recorrência "${name}"? Os lançamentos pendentes a partir de hoje também são excluídos; os demais ficam.`,
+    accept: 'Excluir',
+    success: 'Recorrência excluída.',
   },
 };
 

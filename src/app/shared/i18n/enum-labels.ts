@@ -35,6 +35,9 @@ export const ENUM_LABELS = {
   importStatus: { PENDING: 'Pendente', APPROVED: 'Aprovado', IGNORED: 'Ignorado' },
   importSource: { PLUGGY: 'Pluggy', FILE: 'Arquivo' },
   yesNo: { true: 'Sim' },
+  frequency: { MONTHLY: 'Mensal', WEEKLY: 'Semanal', YEARLY: 'Anual' },
+  recurringStatus: { ACTIVE: 'Ativa', PAUSED: 'Pausada', ENDED: 'Encerrada' },
+  activeFilter: { true: 'Ativas', false: 'Pausadas' },
 } as const;
 
 export type EnumLabelKind = keyof typeof ENUM_LABELS;

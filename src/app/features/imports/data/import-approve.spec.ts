@@ -34,6 +34,39 @@ const purchase = (id: string): ImportItem =>
   });
 
 describe('toApproveRequest', () => {
+  it('efetiva o previsto da recorrência sem categoria', () => {
+    const rent = item('r', {
+      suggestedRecurring: {
+        transactionId: 'tx-1',
+        ruleId: 'rule-1',
+        description: 'Aluguel',
+        amount: 10,
+        date: '2026-10-10',
+      },
+    });
+
+    const result = toApproveRequest([rent], new Map());
+
+    expect(result.request.items).toEqual([{ id: 'r', recurringTransactionId: 'tx-1' }]);
+    expect(result.withoutCategory).toBe(0);
+  });
+
+  it('lança à parte quando o usuário desmarca o previsto', () => {
+    const rent = item('r', {
+      suggestedRecurring: {
+        transactionId: 'tx-1',
+        ruleId: 'rule-1',
+        description: 'Aluguel',
+        amount: 10,
+        date: '2026-10-10',
+      },
+    });
+
+    const result = toApproveRequest([rent], new Map([['r', 'cat-1']]), undefined, () => false);
+
+    expect(result.request.items).toEqual([{ id: 'r', categoryId: 'cat-1' }]);
+  });
+
   it('monta a requisição com os itens que têm categoria', () => {
     const categories = new Map([
       ['a', 'cat-1'],
