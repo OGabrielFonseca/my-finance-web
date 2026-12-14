@@ -1,6 +1,9 @@
 # MyFinance — Escopo inicial do Frontend (my-finance-web)
 
-> Versão 0.6 · 14/12/2026 · Documento vivo: atualizar conforme as decisões evoluírem.
+> Versão 0.7 · 14/12/2026 · Documento vivo: atualizar conforme as decisões evoluírem.
+>
+> **Mudanças na v0.7:** fila de importações unificada (`/imports`, Pluggy e arquivos, filtro "Origem") e botão "Importar
+> arquivo" para extratos e faturas em OFX (API v0.13).
 >
 > **Mudanças na v0.6:** novo visual (`docs/superpowers/specs/2026-12-14-novo-visual-design.md`): primária **índigo** no lugar do
 > Noir, fonte Inter self-hosted, menu lateral escuro, conteúdo em cards (`app-card`, utilitário `app-surface`), avatares de
