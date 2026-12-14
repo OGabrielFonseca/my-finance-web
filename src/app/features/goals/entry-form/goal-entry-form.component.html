@@ -1,0 +1,34 @@
+<form [formGroup]="form" (ngSubmit)="submit.submit()" class="flex flex-col gap-4">
+  <p class="m-0 text-sm text-muted-color">
+    {{ 'Movimentações registram o dinheiro separado para a meta. Não criam lançamentos nem mudam o saldo das contas.' }}
+  </p>
+
+  <p-selectbutton
+    formControlName="type"
+    [options]="types"
+    optionLabel="label"
+    optionValue="value"
+    [allowEmpty]="false"
+  />
+
+  <app-field label="Data" fieldId="goal-entry-date" [control]="form.controls.date">
+    <p-datepicker
+      inputId="goal-entry-date"
+      formControlName="date"
+      dateFormat="dd/mm/yy"
+      [maxDate]="today"
+      [fluid]="true"
+      appendTo="body"
+    />
+  </app-field>
+
+  <app-field label="Valor" fieldId="goal-entry-amount" [control]="form.controls.amount">
+    <p-inputnumber inputId="goal-entry-amount" formControlName="amount" mode="currency" currency="BRL" locale="pt-BR" />
+  </app-field>
+
+  <app-field label="Descrição (opcional)" fieldId="goal-entry-description" [control]="form.controls.description">
+    <input pInputText id="goal-entry-description" formControlName="description" maxlength="255" />
+  </app-field>
+
+  <app-form-footer [submit]="submit" (cancelled)="ref.close(false)" />
+</form>

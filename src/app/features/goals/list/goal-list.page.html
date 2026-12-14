@@ -1,0 +1,115 @@
+<app-crud-page title="Metas" [showCreate]="!archived()" (create)="openForm()">
+  <div pageActions>
+    <p-selectbutton
+      [options]="views"
+      optionLabel="label"
+      optionValue="value"
+      [allowEmpty]="false"
+      [ngModel]="archived()"
+      (ngModelChange)="onViewChange($event)"
+    />
+  </div>
+
+  @if (list.loading() && !list.items().length) {
+    <div class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+      @for (i of [1, 2, 3]; track i) {
+        <p-skeleton height="13rem" />
+      }
+    </div>
+  } @else if (!list.items().length) {
+    <div class="rounded-border border border-surface bg-surface-0 dark:bg-surface-900">
+      @if (archived()) {
+        <app-empty-state message="Nenhuma meta arquivada." icon="pi pi-inbox" />
+      } @else {
+        <app-empty-state
+          message="Você ainda não tem metas. Crie uma para acompanhar quanto já guardou."
+          icon="pi pi-flag"
+        >
+          <p-button icon="pi pi-plus" [label]="'Nova meta'" (onClick)="openForm()" />
+        </app-empty-state>
+      }
+    </div>
+  } @else {
+    <div class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+      @for (goal of list.items(); track goal.id) {
+        @let hint = goalHint(goal);
+        <article
+          class="flex flex-col gap-3 rounded-border border border-surface bg-surface-0 p-4 dark:bg-surface-900"
+          [class.opacity-75]="goal.archived"
+        >
+          <header class="flex items-start gap-3">
+            <span
+              class="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary-50 text-primary dark:bg-primary-900/40"
+            >
+              <i [class]="goalIcon(goal)" class="text-lg"></i>
+            </span>
+            <div class="min-w-0 flex-1">
+              <h2 class="m-0 truncate text-base font-semibold">{{ goal.name }}</h2>
+              <p class="m-0 text-sm text-muted-color">
+                @if (goal.targetDate) {
+                  {{ 'Prazo' }} {{ goal.targetDate | date: 'dd/MM/yyyy' }}
+                } @else {
+                  {{ 'Sem prazo' }}
+                }
+              </p>
+            </div>
+            <p-button
+              icon="pi pi-ellipsis-v"
+              severity="secondary"
+              [text]="true"
+              [rounded]="true"
+              [ariaLabel]="'Mais ações de ' + goal.name"
+              (onClick)="openMenu($event, menu, goal)"
+            />
+          </header>
+
+          <div class="flex items-baseline justify-between gap-2">
+            <span class="text-xl font-semibold tabular-nums">{{ goal.savedAmount | currency }}</span>
+            <span class="text-sm text-muted-color tabular-nums">{{ 'de' }} {{ goal.targetAmount | currency }}</span>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <p-progressbar class="flex-1" [value]="goal.progress" [showValue]="false" styleClass="h-2" />
+            <span class="w-12 text-right text-sm tabular-nums">{{ goal.progress | number: '1.0-0' }}%</span>
+          </div>
+
+          <p
+            class="m-0 text-sm"
+            [class.text-green-600]="hint.tone === 'success'"
+            [class.text-red-600]="hint.tone === 'danger'"
+            [class.text-primary]="hint.tone === 'info'"
+            [class.text-muted-color]="hint.tone === 'muted'"
+          >
+            {{ hint.text }}
+          </p>
+
+          @if (!goal.archived) {
+            <footer class="mt-auto flex gap-2">
+              <p-button
+                class="flex-1"
+                styleClass="w-full"
+                icon="pi pi-plus"
+                [label]="'Aportar'"
+                size="small"
+                (onClick)="openEntry(goal, 'DEPOSIT')"
+              />
+              <p-button
+                class="flex-1"
+                styleClass="w-full"
+                icon="pi pi-minus"
+                [label]="'Retirar'"
+                size="small"
+                severity="secondary"
+                [outlined]="true"
+                [disabled]="goal.savedAmount <= 0"
+                (onClick)="openEntry(goal, 'WITHDRAWAL')"
+              />
+            </footer>
+          }
+        </article>
+      }
+    </div>
+  }
+
+  <p-menu #menu [model]="menuItems()" [popup]="true" appendTo="body" />
+</app-crud-page>

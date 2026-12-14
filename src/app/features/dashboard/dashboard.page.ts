@@ -3,6 +3,7 @@ import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } 
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { ThemeService } from '@core/theme/theme.service';
+import { GoalsSummaryComponent } from '@features/goals';
 import { toLocalDate, toYearMonth } from '@shared/data';
 import { ChartComponent } from '@shared/ui/chart';
 import { EmptyStateComponent } from '@shared/ui';
@@ -27,6 +28,7 @@ const firstOfMonth = (date: Date) => new Date(date.getFullYear(), date.getMonth(
     RouterLink,
     ChartComponent,
     EmptyStateComponent,
+    GoalsSummaryComponent,
     StatCardComponent,
     Button,
     DatePicker,
