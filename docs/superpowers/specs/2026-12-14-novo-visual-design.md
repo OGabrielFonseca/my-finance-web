@@ -34,14 +34,18 @@ são caixas com borda, o menu é igual ao conteúdo, e as listas não mostram í
 Sem mudança de contrato com a API. As contas do dashboard usam `GET /accounts` e `GET /accounts/{id}/balance`; os
 últimos lançamentos usam `GET /transactions?size=5&sort=transactionDate,desc`.
 
-### Fase 2 — logos (API + front, depende das correções da Pluggy na dev)
+### Fase 2 — logos
 
-- **Bancos:** o conector da Pluggy tem `imageUrl` (SVG em `cdn.pluggy.ai/assets/connector-icons/<id>.svg`) e
-  `primaryColor`. A API passa a guardar isso na conexão e expõe `institutionLogoUrl` em contas e resumos de conta.
-- **Empresas:** a transação da Pluggy pode trazer `merchant` (nome, razão social, CNPJ, categoria), sem logo. A API
-  expõe `merchantName` no lançamento importado; o logo vem de um serviço por domínio (Brandfetch: grátis até 1 mi
-  req/mês, sem atribuição, só hotlink — o navegador carrega direto da CDN, a API não baixa nem guarda a imagem).
-  Resolver nome/CNPJ → domínio é a parte aberta; será desenhada na fase 2.
+- **Bancos (feito, só front):** o item do Meu Pluggy (conector 200) não diz qual é o banco de cada conta, então o logo
+  vem pelo nome. O `InstitutionCatalogService` (`shared/institutions`) baixa o snapshot público
+  `https://status.pluggy.ai/api/status` (sem autenticação, CORS aberto), guarda nome + `logo_url` de cada instituição no
+  `localStorage` por um dia e acha o logo pelo campo `institution` da conta (ou pelo nome dela), ignorando acentos e caixa
+  e aceitando o começo do nome ("Itaú" → "Itaú Unibanco"). O formulário de conta sugere os bancos do catálogo no campo
+  Instituição, que continua livre. Sem catálogo (falha de rede), o avatar cai para o ícone do tipo de conta. A requisição
+  usa um `HttpClient` sem interceptors: não leva o token nem mostra toast.
+- **Empresas (adiado, decisão do Gabriel em 14/12/2026):** por enquanto só logos de bancos. Nos lançamentos, o avatar
+  mostra o ícone da categoria. A transação da Pluggy pode trazer `merchant` (nome, razão social, CNPJ), sem logo e sem
+  site; se for retomado, as opções levantadas são Logo.dev (busca por nome na URL da imagem) e Brandfetch (só por domínio).
 
 ## Fora do escopo
 

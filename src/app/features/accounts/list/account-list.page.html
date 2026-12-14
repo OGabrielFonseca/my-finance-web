@@ -4,7 +4,12 @@
   <app-data-table [columns]="columns" [list]="list" [actions]="actions" (action)="onAction($event)">
     <ng-template appCell="name" let-account>
       <span class="flex items-center gap-3">
-        <app-entity-avatar [name]="account.name" [icon]="typeIcon(account)" color="var(--p-primary-color)" />
+        <app-entity-avatar
+          [name]="account.name"
+          [imageUrl]="logoFor(account)"
+          [icon]="typeIcon(account)"
+          color="var(--p-primary-color)"
+        />
         <span class="font-medium">{{ account.name }}</span>
       </span>
     </ng-template>
