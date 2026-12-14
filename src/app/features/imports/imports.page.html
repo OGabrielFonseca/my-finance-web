@@ -82,6 +82,12 @@
                 @if (item.kind === 'CARD_PURCHASE' && item.possibleDuplicatePurchase) {
                   <span class="text-warn"> <i class="pi pi-clone"></i> {{ 'Parecida com compra lançada à mão' }} </span>
                 }
+                @if (item.suggestedRecurring; as planned) {
+                  <span class="text-primary">
+                    <i class="pi pi-replay"></i> {{ 'Previsto' }}: {{ planned.description }} ·
+                    {{ planned.amount | currency }} {{ 'em' }} {{ planned.date | date: 'dd/MM' }}
+                  </span>
+                }
                 @if (isInvoicePayment(item)) {
                   <span class="text-primary">
                     <i class="pi pi-credit-card"></i> {{ 'Possível pagamento de fatura' }}
@@ -119,7 +125,18 @@
           </td>
           <td class="hidden md:table-cell">{{ item.card?.name ?? item.account?.name ?? '' }}</td>
           <td>
-            @if (item.status === 'PENDING' && isInvoicePayment(item)) {
+            @if (item.status === 'PENDING' && item.suggestedRecurring) {
+              <div class="mb-2 flex items-center gap-2 text-sm">
+                <p-checkbox
+                  [inputId]="'as-recurring-' + item.id"
+                  [binary]="true"
+                  [ngModel]="asRecurring(item)"
+                  (ngModelChange)="setAsRecurring(item, $event)"
+                />
+                <label [for]="'as-recurring-' + item.id">{{ 'Efetivar o previsto' }}</label>
+              </div>
+            }
+            @if (item.status === 'PENDING' && isInvoicePayment(item) && !asRecurring(item)) {
               <div class="mb-2 flex items-center gap-2 text-sm">
                 <p-checkbox
                   [inputId]="'as-payment-' + item.id"
@@ -130,7 +147,9 @@
                 <label [for]="'as-payment-' + item.id">{{ 'Lançar como pagamento de fatura' }}</label>
               </div>
             }
-            @if (item.status === 'PENDING' && asPayment(item)) {
+            @if (item.status === 'PENDING' && asRecurring(item)) {
+              <span class="text-muted-color">{{ 'Mantém a categoria do previsto' }}</span>
+            } @else if (item.status === 'PENDING' && asPayment(item)) {
               <span class="text-muted-color">{{ 'Pagamento de fatura' }}</span>
             } @else if (item.status === 'PENDING') {
               <p-select

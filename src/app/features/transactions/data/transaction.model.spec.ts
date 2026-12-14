@@ -16,6 +16,7 @@ const base: Transaction = {
   installmentNumber: null,
   installmentTotal: null,
   notes: null,
+  recurringRuleId: null,
   createdAt: '',
   updatedAt: '',
 };

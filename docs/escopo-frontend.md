@@ -1,6 +1,12 @@
 # MyFinance — Escopo inicial do Frontend (my-finance-web)
 
-> Versão 0.5 · 14/12/2026 · Documento vivo: atualizar conforme as decisões evoluírem.
+> Versão 0.6 · 14/12/2026 · Documento vivo: atualizar conforme as decisões evoluírem.
+>
+> **Mudanças na v0.6:** tela `/recurring` ("Recorrentes") com regras de lançamento recorrente (conta ou cartão; mensal,
+> semanal ou anual; pausar, retomar e excluir) e o total mensal comprometido; ícone de recorrência nos lançamentos gerados;
+> na fila, "Efetivar o previsto" quando o item corresponde a um lançamento de regra (`suggestedRecurring`, aprovação com
+> `recurringTransactionId`); o extrato mostra "Cartão de crédito" na coluna de conta das compras no cartão. Spec (no backend):
+> `docs/superpowers/specs/2026-12-14-lancamentos-recorrentes-design.md`.
 >
 > **Mudanças na v0.5:** rotas `/esqueci-senha` e `/redefinir-senha` e troca de senha no perfil; pagar fatura escolhendo conta e
 > data e "Estornar pagamento" na fatura paga; transferência e ajuste de saldo podem ser excluídos no extrato; na fila, escolha
@@ -808,6 +814,7 @@ Alinhadas ao roadmap e aos endpoints do backend (seções 6 e 7 do escopo-backen
 | `/credit-cards/:id` | Faturas do cartão, nova compra (à vista ou parcelada) | `GET /credit-cards/{id}/invoices`, `POST /credit-cards/{id}/purchases` |
 | `/credit-cards/:id/invoices/:invoiceId` | Lançamentos da fatura, fechar, pagar, excluir compra | `GET /credit-cards/{id}/invoices/{invoiceId}`, `GET /transactions?creditCardInvoiceId=`, `POST .../invoices/{invoiceId}/close`, `POST .../invoices/{invoiceId}/payment` (corpo opcional: `accountId`, `date`), `DELETE /credit-cards/{id}/purchases/{transactionId}` (todas as parcelas) |
 | `/budgets` | Orçamentos do mês com barra planejado × realizado (`spent`) | `/budgets?month=2026-10-01` (`LocalDate`, 1º dia do mês) |
+| `/recurring` | Regras recorrentes: cards de despesas e receitas fixas por mês, tabela com frequência em texto ("Todo dia 10"), próxima ocorrência e situação; criar/editar em diálogo (conta ou cartão; cartão só despesa), pausar, retomar e excluir | `/recurring-rules?active=&type=&search=`, `GET /recurring-rules/summary`, `POST /recurring-rules/{id}/pause`, `POST /recurring-rules/{id}/resume` |
 
 **Fase 3: investimentos**
 
@@ -920,7 +927,7 @@ Regras de tela que vêm do backend e precisam ser respeitadas na UI:
 | Lookups | Endpoints `/options` com cache no `LookupService` |
 
 **Em aberto:**
-- Lançamentos recorrentes e tags (dependem do modelo no backend, fase 2).
+- Tags (dependem do modelo no backend, fase 2).
 - Endpoint de evolução mensal (receitas × despesas por mês) para um gráfico de linha no dashboard.
 - Onde hospedar e como servir em produção (mesmo domínio com proxy reverso ou CORS; o backend ainda não configura CORS).
 

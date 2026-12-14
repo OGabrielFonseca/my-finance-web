@@ -17,6 +17,7 @@ export interface Transaction {
   amount: number;
   date: LocalDate;
   status: TransactionStatus;
+  /** Nulo em compra no cartão (o lançamento é da fatura). */
   account: AccountSummary;
   destinationAccount: AccountSummary | null;
   category: CategorySummary | null;
@@ -25,6 +26,8 @@ export interface Transaction {
   installmentNumber: number | null;
   installmentTotal: number | null;
   notes: string | null;
+  /** Regra recorrente que gerou o lançamento (nulo se lançado à mão). */
+  recurringRuleId: string | null;
   createdAt: string;
   updatedAt: string;
 }

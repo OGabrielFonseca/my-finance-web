@@ -14,6 +14,15 @@ export interface SuggestedInvoice {
   dueDate: string;
 }
 
+/** Lançamento previsto por uma regra recorrente que corresponde ao item ("efetivar o previsto"). */
+export interface RecurringSuggestion {
+  transactionId: string;
+  ruleId: string | null;
+  description: string;
+  amount: number;
+  date: string;
+}
+
 /** Item da fila de revisão (GET /imports). */
 export interface ImportItem {
   id: string;
@@ -41,6 +50,8 @@ export interface ImportItem {
   possibleDuplicatePurchase: boolean;
   /** Data da compra no cartão informada pelo banco (CARD_PURCHASE); a data do item é a da parcela. */
   purchaseDate?: string | null;
+  /** Previsto de regra recorrente que o item pode efetivar; com ele, os avisos de duplicata não vêm. */
+  suggestedRecurring?: RecurringSuggestion | null;
 }
 
 /** Query params de GET /imports. `from`/`to` vêm do período; `accountLinkId` é o vínculo da conta de origem. */
@@ -60,6 +71,8 @@ export interface ApproveItem {
   description?: string;
   /** true aprova a saída como pagamento da fatura sugerida; a categoria de sistema é usada. */
   asInvoicePayment?: boolean;
+  /** Efetiva este previsto (o suggestedRecurring do item) com valor e data do banco; a categoria dele é mantida. */
+  recurringTransactionId?: string;
 }
 
 export interface ApproveRequest {
@@ -79,21 +92,23 @@ export interface ImportCount {
 }
 
 /**
- * Separa a seleção. Sugestão de pagamento de fatura vai com asInvoicePayment e sem categoria. Os demais itens vão com a
- * categoria escolhida; os sem categoria ficam de fora e são contados.
- */
-/**
- * Monta o lote de aprovação. Item com sugestão de fatura vai como pagamento quando {@code asPayment} diz que sim;
- * senão segue como lançamento comum e precisa de categoria, como os demais.
+ * Monta o lote de aprovação. Item com previsto de recorrência vai efetivando o previsto quando {@code asRecurring} diz
+ * que sim; item com sugestão de fatura vai como pagamento quando {@code asPayment} diz que sim. Os dois dispensam
+ * categoria. Os demais seguem como lançamento comum e precisam de categoria; os sem categoria ficam de fora e são contados.
  */
 export function toApproveRequest(
   selected: readonly ImportItem[],
   categoryByItem: ReadonlyMap<string, string>,
   asPayment: (item: ImportItem) => boolean = defaultAsInvoicePayment,
+  asRecurring: (item: ImportItem) => boolean = hasRecurringSuggestion,
 ): { request: ApproveRequest; withoutCategory: number } {
   const items: ApproveItem[] = [];
   let withoutCategory = 0;
   for (const item of selected) {
+    if (item.suggestedRecurring && asRecurring(item)) {
+      items.push({ id: item.id, recurringTransactionId: item.suggestedRecurring.transactionId });
+      continue;
+    }
     if (isInvoicePayment(item) && asPayment(item)) {
       items.push({ id: item.id, asInvoicePayment: true });
       continue;
@@ -116,4 +131,9 @@ export function isInvoicePayment(item: ImportItem): boolean {
  */
 export function defaultAsInvoicePayment(item: ImportItem): boolean {
   return isInvoicePayment(item) && item.suggestedInvoice !== null;
+}
+
+/** Item que corresponde a um lançamento previsto por regra recorrente. Por padrão, a tela efetiva o previsto. */
+export function hasRecurringSuggestion(item: ImportItem): boolean {
+  return !!item.suggestedRecurring;
 }

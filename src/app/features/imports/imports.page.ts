@@ -23,7 +23,13 @@ import type { BankAccountLink } from '../integrations/data/integration.model';
 import { ImportApiService } from './data/import-api.service';
 import { ImportCountStore } from './data/import-count.store';
 import type { ImportFilter, ImportItem } from './data/import.model';
-import { IMPORT_STATUSES, defaultAsInvoicePayment, isInvoicePayment, toApproveRequest } from './data/import.model';
+import {
+  IMPORT_STATUSES,
+  defaultAsInvoicePayment,
+  hasRecurringSuggestion,
+  isInvoicePayment,
+  toApproveRequest,
+} from './data/import.model';
 
 const PAGE_SIZE = 50;
 
@@ -96,6 +102,9 @@ export class ImportsPage implements OnInit {
   /** Escolha do usuário entre pagamento de fatura e lançamento comum, nos itens com fatura sugerida. */
   protected readonly paymentChoice = signal<ReadonlyMap<string, boolean>>(new Map());
 
+  /** Escolha do usuário entre efetivar o previsto da recorrência e lançar à parte, nos itens com previsto. */
+  protected readonly recurringChoice = signal<ReadonlyMap<string, boolean>>(new Map());
+
   /** Item que a API recusou numa aprovação em lote (pedido P5; nulo quando a API não informa). */
   protected readonly failedItemId = signal<string | null>(null);
 
@@ -162,15 +171,29 @@ export class ImportsPage implements OnInit {
     this.paymentChoice.set(next);
   }
 
-  /** Aprova se há categoria ou se vai como pagamento de fatura (que dispensa categoria). */
+  /** Se o item com previsto de recorrência vai efetivando o previsto (escolha do usuário ou o padrão, sim). */
+  protected asRecurring(item: ImportItem): boolean {
+    return hasRecurringSuggestion(item) && (this.recurringChoice().get(item.id) ?? true);
+  }
+
+  protected setAsRecurring(item: ImportItem, asRecurring: boolean): void {
+    const next = new Map(this.recurringChoice());
+    next.set(item.id, asRecurring);
+    this.recurringChoice.set(next);
+  }
+
+  /** Aprova se há categoria, ou se efetiva um previsto ou vai como pagamento de fatura (que dispensam categoria). */
   protected isApprovable(item: ImportItem): boolean {
-    return this.asPayment(item) || !!this.categoryFor(item);
+    return this.asRecurring(item) || this.asPayment(item) || !!this.categoryFor(item);
   }
 
   protected approve(items: readonly ImportItem[]): void {
     const pending = items.filter((item) => item.status === 'PENDING');
-    const { request, withoutCategory } = toApproveRequest(pending, this.categoryByItem(), (item) =>
-      this.asPayment(item),
+    const { request, withoutCategory } = toApproveRequest(
+      pending,
+      this.categoryByItem(),
+      (item) => this.asPayment(item),
+      (item) => this.asRecurring(item),
     );
     if (!request.items.length) return;
 

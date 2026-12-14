@@ -34,6 +34,9 @@ export const ENUM_LABELS = {
   indexer: { PRE: 'Pré-fixado', CDI: 'CDI', IPCA: 'IPCA', SELIC: 'Selic' },
   importStatus: { PENDING: 'Pendente', APPROVED: 'Aprovado', IGNORED: 'Ignorado' },
   yesNo: { true: 'Sim' },
+  frequency: { MONTHLY: 'Mensal', WEEKLY: 'Semanal', YEARLY: 'Anual' },
+  recurringStatus: { ACTIVE: 'Ativa', PAUSED: 'Pausada', ENDED: 'Encerrada' },
+  activeFilter: { true: 'Ativas', false: 'Pausadas' },
 } as const;
 
 export type EnumLabelKind = keyof typeof ENUM_LABELS;
