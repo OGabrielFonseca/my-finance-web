@@ -9,6 +9,7 @@ import { CrudPageComponent } from '@shared/crud/page';
 import { DataTableComponent } from '@shared/crud/table';
 import type { FilterField } from '@shared/crud/filter';
 import { FilterBarComponent } from '@shared/crud/filter';
+import { InstitutionCatalogService } from '@shared/institutions';
 import { EntityAvatarComponent, MoneyComponent } from '@shared/ui';
 import { Skeleton } from 'primeng/skeleton';
 import { forkJoin } from 'rxjs';
@@ -45,7 +46,11 @@ export class AccountListPage {
     { key: 'type', type: 'enum', label: 'Tipo', enumKey: 'accountType', options: ACCOUNT_TYPES },
     { key: 'archived', type: 'boolean', label: 'Somente arquivados' },
   ];
+  private readonly institutions = inject(InstitutionCatalogService);
   protected readonly typeIcon = (account: Account) => ACCOUNT_TYPE_ICONS[account.type];
+  /** Logo do banco pela instituição (ou, sem ela, pelo nome da conta, ex.: "Nubank"). */
+  protected readonly logoFor = (account: Account) =>
+    this.institutions.logoFor(account.institution) ?? this.institutions.logoFor(account.name);
   protected readonly columns: ColumnDef<Account>[] = [
     { field: 'name', header: 'Nome' },
     { field: 'type', header: 'Tipo', type: 'enum', enumKey: 'accountType' },

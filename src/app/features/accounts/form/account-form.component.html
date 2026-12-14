@@ -15,7 +15,23 @@
   </app-field>
 
   <app-field label="Instituição" fieldId="account-institution" [control]="form.controls.institution">
-    <input pInputText id="account-institution" formControlName="institution" />
+    <p-autocomplete
+      inputId="account-institution"
+      formControlName="institution"
+      [suggestions]="institutionSuggestions()"
+      (completeMethod)="searchInstitutions($event.query)"
+      [delay]="0"
+      appendTo="body"
+      styleClass="w-full"
+      inputStyleClass="w-full"
+    >
+      <ng-template #item let-name>
+        <span class="flex items-center gap-2">
+          <app-entity-avatar [name]="name" [imageUrl]="logoFor(name)" size="sm" />
+          {{ name }}
+        </span>
+      </ng-template>
+    </p-autocomplete>
   </app-field>
 
   <app-field label="Saldo inicial" fieldId="account-balance" [control]="form.controls.initialBalance">
