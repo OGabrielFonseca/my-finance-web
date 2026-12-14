@@ -3,7 +3,7 @@ import { ChangeDetectionStrategy, Component, effect, inject, signal } from '@ang
 import { FormsModule } from '@angular/forms';
 import { CrudActionsService } from '@shared/crud/page';
 import { CrudPageComponent } from '@shared/crud/page';
-import { EmptyStateComponent } from '@shared/ui';
+import { EmptyStateComponent, EntityAvatarComponent } from '@shared/ui';
 import type { TreeNode } from 'primeng/api';
 import { Button } from 'primeng/button';
 import { Checkbox } from 'primeng/checkbox';
@@ -28,6 +28,7 @@ import { CategoryFormComponent } from '../form/category-form.component';
     FormsModule,
     CrudPageComponent,
     EmptyStateComponent,
+    EntityAvatarComponent,
     Button,
     Checkbox,
     Tab,

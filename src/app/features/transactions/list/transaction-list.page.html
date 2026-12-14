@@ -8,8 +8,13 @@
 
   <app-data-table [columns]="columns" [list]="list" [actions]="actions" (action)="onAction($event)">
     <ng-template appCell="description" let-t>
-      <span class="flex items-center gap-2">
-        {{ t.description }}
+      <span class="flex items-center gap-3">
+        <app-entity-avatar
+          [name]="t.description"
+          [icon]="t.category?.icon ?? (t.type === 'TRANSFER' ? 'pi pi-arrow-right-arrow-left' : null)"
+          [color]="t.category?.color"
+        />
+        <span class="font-medium">{{ t.description }}</span>
         @if (t.installmentTotal) {
           <small class="text-muted-color">{{ t.installmentNumber }}/{{ t.installmentTotal }}</small>
         }
@@ -28,12 +33,9 @@
 
     <ng-template appCell="category" let-t>
       @if (t.category; as category) {
-        <span class="flex items-center gap-2">
-          <span class="inline-block size-3 shrink-0 rounded-full" [style.background]="category.color"></span>
-          {{ category.name }}
-        </span>
+        <app-category-chip [name]="category.name" [color]="category.color" [icon]="category.icon" />
       } @else {
-        <span class="text-muted-color">{{ 'Transferência' }}</span>
+        <app-category-chip [name]="'Transferência'" icon="pi pi-arrow-right-arrow-left" />
       }
     </ng-template>
 
@@ -58,7 +60,7 @@
     </ng-template>
 
     <ng-template appCell="amount" let-t>
-      <app-money [amount]="t.amount" [kind]="t.type" />
+      <span class="font-semibold"><app-money [amount]="t.amount" [kind]="t.type" /></span>
     </ng-template>
   </app-data-table>
 </app-crud-page>

@@ -5,6 +5,7 @@ import { CrudActionsService, CrudPageComponent } from '@shared/crud/page';
 import type { ColumnDef, RowActionDef, RowActionEvent } from '@shared/crud/table';
 import { CellDirective, DELETE_ACTION, DataTableComponent, EDIT_ACTION } from '@shared/crud/table';
 import { toLocalDate } from '@shared/data';
+import { EntityAvatarComponent } from '@shared/ui';
 import { DatePicker } from 'primeng/datepicker';
 import { ProgressBar } from 'primeng/progressbar';
 
@@ -17,7 +18,15 @@ const firstOfMonth = (date: Date) => new Date(date.getFullYear(), date.getMonth(
 
 @Component({
   selector: 'app-budget-list-page',
-  imports: [CellDirective, CrudPageComponent, DataTableComponent, DatePicker, FormsModule, ProgressBar],
+  imports: [
+    CellDirective,
+    CrudPageComponent,
+    DataTableComponent,
+    DatePicker,
+    EntityAvatarComponent,
+    FormsModule,
+    ProgressBar,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './budget-list.page.html',
 })

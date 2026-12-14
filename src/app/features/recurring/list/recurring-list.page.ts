@@ -7,7 +7,7 @@ import { CrudActionsService, CrudPageComponent } from '@shared/crud/page';
 import type { ColumnDef, RowActionDef, RowActionEvent } from '@shared/crud/table';
 import { CellDirective, DELETE_ACTION, DataTableComponent, EDIT_ACTION } from '@shared/crud/table';
 import { EnumLabelPipe } from '@shared/i18n/enum-labels';
-import { StatCardComponent } from '@shared/ui';
+import { CategoryChipComponent, EntityAvatarComponent, MoneyComponent, StatCardComponent } from '@shared/ui';
 import { Tag } from 'primeng/tag';
 
 import { RecurringApiService } from '../data/recurring-api.service';
@@ -27,12 +27,15 @@ const STATUS_SEVERITY: Record<RuleStatus, 'success' | 'warn' | 'secondary'> = {
 @Component({
   selector: 'app-recurring-list-page',
   imports: [
+    CategoryChipComponent,
     CellDirective,
     CrudPageComponent,
     DataTableComponent,
     DatePipe,
+    EntityAvatarComponent,
     EnumLabelPipe,
     FilterBarComponent,
+    MoneyComponent,
     StatCardComponent,
     Tag,
   ],
@@ -55,7 +58,7 @@ export class RecurringListPage {
 
   protected readonly columns: ColumnDef<RecurringRule>[] = [
     { field: 'description', header: 'Descrição' },
-    { field: 'amount', header: 'Valor', type: 'money', align: 'right' },
+    { field: 'amount', header: 'Valor', align: 'right' },
     { field: 'frequency', key: 'frequency', header: 'Frequência', sortField: false },
     { field: 'account', key: 'where', header: 'Conta ou cartão', sortField: false, hideOnMobile: true },
     { field: 'category', key: 'category', header: 'Categoria', sortField: false, hideOnMobile: true },

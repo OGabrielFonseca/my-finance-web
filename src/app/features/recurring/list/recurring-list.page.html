@@ -13,6 +13,17 @@
   <app-filter-bar [fields]="filters" (changed)="onFilter($event)" />
 
   <app-data-table [columns]="columns" [list]="list" [actions]="actions" (action)="onAction($event)">
+    <ng-template appCell="description" let-rule>
+      <span class="flex items-center gap-3">
+        <app-entity-avatar [name]="rule.description" [icon]="rule.category.icon" [color]="rule.category.color" />
+        <span class="font-medium">{{ rule.description }}</span>
+      </span>
+    </ng-template>
+
+    <ng-template appCell="amount" let-rule>
+      <span class="font-semibold"><app-money [amount]="rule.amount" [kind]="rule.type" /></span>
+    </ng-template>
+
     <ng-template appCell="frequency" let-rule>
       {{ frequencyText(rule.frequency, rule.startDate) }}
     </ng-template>
@@ -26,10 +37,7 @@
     </ng-template>
 
     <ng-template appCell="category" let-rule>
-      <span class="flex items-center gap-2">
-        <span class="inline-block size-3 shrink-0 rounded-full" [style.background]="rule.category.color"></span>
-        {{ rule.category.name }}
-      </span>
+      <app-category-chip [name]="rule.category.name" [color]="rule.category.color" [icon]="rule.category.icon" />
     </ng-template>
 
     <ng-template appCell="next" let-rule>

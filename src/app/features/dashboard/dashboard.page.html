@@ -1,7 +1,12 @@
-<section class="flex flex-col gap-4">
-  <header class="flex flex-wrap items-center gap-3">
-    <h1 class="m-0 flex-1 text-2xl font-semibold">{{ 'Dashboard' }}</h1>
-    <div class="flex items-center gap-1">
+<section class="flex flex-col gap-6">
+  <header class="flex flex-wrap items-center gap-4">
+    <div class="min-w-56 flex-1">
+      @if (firstName(); as name) {
+        <p class="m-0 text-sm text-muted-color">{{ 'Olá' }}, {{ name }}</p>
+      }
+      <h1 class="m-0 text-2xl font-bold tracking-tight">{{ 'Visão geral' }}</h1>
+    </div>
+    <div class="flex items-center gap-1 app-surface p-1">
       <p-button
         icon="pi pi-chevron-left"
         severity="secondary"
@@ -13,11 +18,11 @@
       <p-datepicker
         inputId="dashboard-month"
         view="month"
-        dateFormat="mm/yy"
+        dateFormat="MM yy"
         [readonlyInput]="true"
         [ngModel]="month()"
         (ngModelChange)="selectMonth($event)"
-        inputStyleClass="w-28 text-center"
+        inputStyleClass="w-40 text-center font-semibold capitalize !border-0 !shadow-none !bg-transparent"
       />
       <p-button
         icon="pi pi-chevron-right"
@@ -27,6 +32,10 @@
         (onClick)="shiftMonth(1)"
       />
     </div>
+    <a pButton routerLink="/transactions">
+      <i class="pi pi-list" pButtonIcon></i>
+      <span pButtonLabel>{{ 'Lançamentos' }}</span>
+    </a>
   </header>
 
   <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -34,40 +43,112 @@
       <app-stat-card label="Saldo total" icon="pi pi-wallet" [value]="s.totalBalance" />
       <app-stat-card label="Receitas" icon="pi pi-arrow-up" kind="INCOME" [value]="s.income" />
       <app-stat-card label="Despesas" icon="pi pi-arrow-down" kind="EXPENSE" [value]="s.expenses" />
-      <app-stat-card label="Resultado" icon="pi pi-chart-line" [value]="s.result" />
+      <app-stat-card label="Resultado" icon="pi pi-chart-line" [value]="s.result" [note]="savingsNote()" />
     } @else {
       @for (i of [1, 2, 3, 4]; track i) {
-        <p-skeleton height="5.5rem" />
+        <p-skeleton height="7.5rem" borderRadius="16px" />
       }
     }
   </div>
 
-  <section class="rounded-border border border-surface bg-surface-0 p-4 dark:bg-surface-900">
-    <header class="mb-2 flex flex-wrap items-center gap-2">
-      <h2 class="m-0 flex-1 text-lg font-semibold">{{ 'Despesas por categoria' }}</h2>
-      <a routerLink="/transactions" [queryParams]="monthFilter()" class="text-sm">{{ 'Ver lançamentos do mês' }}</a>
-    </header>
+  <div class="grid grid-cols-1 gap-4 xl:grid-cols-5">
+    <app-card title="Despesas por categoria" class="xl:col-span-3">
+      <a cardActions routerLink="/transactions" [queryParams]="monthFilter()" class="text-sm font-medium text-primary">
+        {{ 'Ver lançamentos do mês' }}
+      </a>
 
-    @if (expenses(); as data) {
-      @if (data.categories.length) {
-        <div class="grid grid-cols-1 items-center gap-4 md:grid-cols-2">
-          <app-chart [options]="chartOptions()" [dark]="theme.isDark()" height="18rem" />
-          <ul class="m-0 flex list-none flex-col gap-2 p-0">
-            @for (c of data.categories; track c.categoryId) {
-              <li class="flex items-center gap-2">
-                <span class="inline-block size-3 shrink-0 rounded-full" [style.background]="c.color"></span>
-                <span class="flex-1">{{ c.name }}</span>
-                <span class="text-sm text-muted-color tabular-nums">{{ c.percentage | number: '1.0-1' }}%</span>
-                <span class="w-28 text-right tabular-nums">{{ c.amount | currency }}</span>
+      @if (expenses(); as data) {
+        @if (data.categories.length) {
+          <div class="grid grid-cols-1 items-center gap-6 md:grid-cols-[14rem_1fr]">
+            <app-chart [options]="chartOptions()" [dark]="theme.isDark()" height="14rem" />
+            <ul class="m-0 flex list-none flex-col gap-2.5 p-0">
+              @for (c of data.categories; track c.categoryId) {
+                <li class="flex items-center gap-3">
+                  <app-entity-avatar [name]="c.name" [icon]="c.icon ?? 'pi pi-tag'" [color]="c.color" size="sm" />
+                  <span class="min-w-0 flex-1 truncate">{{ c.name }}</span>
+                  <span class="w-12 text-right text-xs text-muted-color tabular-nums"
+                    >{{ c.percentage | number: '1.0-1' }}%</span
+                  >
+                  <span class="w-28 text-right font-semibold tabular-nums">{{ c.amount | currency }}</span>
+                </li>
+              }
+            </ul>
+          </div>
+        } @else {
+          <app-empty-state message="Nenhuma despesa neste mês." icon="pi pi-chart-pie" />
+        }
+      } @else if (loading()) {
+        <p-skeleton height="14rem" />
+      }
+    </app-card>
+
+    <app-card title="Contas" class="xl:col-span-2">
+      <a cardActions routerLink="/accounts" class="text-sm font-medium text-primary">{{ 'Gerenciar' }}</a>
+      @if (accounts(); as list) {
+        @if (list.length) {
+          <ul class="m-0 flex list-none flex-col p-0">
+            @for (item of list; track item.account.id) {
+              <li class="flex items-center gap-3 border-b border-surface py-2.5 last:border-b-0">
+                <app-entity-avatar
+                  [name]="item.account.name"
+                  [icon]="typeIcons[item.account.type]"
+                  color="var(--p-primary-color)"
+                />
+                <span class="flex min-w-0 flex-1 flex-col">
+                  <span class="truncate font-semibold">{{ item.account.name }}</span>
+                  <span class="truncate text-xs text-muted-color"
+                    >{{ item.account.type | enumLabel: 'accountType' }}{{ institutionSuffix(item.account) }}</span
+                  >
+                </span>
+                <span class="font-semibold"><app-money [amount]="item.balance.currentBalance" /></span>
               </li>
             }
           </ul>
-        </div>
+        } @else {
+          <app-empty-state message="Nenhuma conta cadastrada." icon="pi pi-wallet" />
+        }
       } @else {
-        <app-empty-state message="Nenhuma despesa neste mês." icon="pi pi-chart-pie" />
+        <p-skeleton height="14rem" />
       }
-    } @else if (loading()) {
-      <p-skeleton height="18rem" />
+    </app-card>
+  </div>
+
+  <app-card title="Últimos lançamentos">
+    <a cardActions routerLink="/transactions" class="text-sm font-medium text-primary">{{ 'Ver todos' }}</a>
+    @if (recent(); as list) {
+      @if (list.length) {
+        <ul class="m-0 flex list-none flex-col p-0">
+          @for (t of list; track t.id) {
+            <li class="flex items-center gap-3 border-b border-surface py-2.5 last:border-b-0 sm:gap-4">
+              <app-entity-avatar
+                [name]="t.description"
+                [icon]="t.category?.icon ?? (t.type === 'TRANSFER' ? 'pi pi-arrow-right-arrow-left' : null)"
+                [color]="t.category?.color"
+                size="lg"
+              />
+              <span class="flex min-w-0 flex-1 flex-col">
+                <span class="truncate font-semibold">{{ t.description }}</span>
+                <span class="text-xs text-muted-color">{{ t.date | date: 'dd/MM' }} · {{ t.account.name }}</span>
+              </span>
+              @if (t.category; as category) {
+                <app-category-chip
+                  class="hidden sm:inline-flex"
+                  [name]="category.name"
+                  [color]="category.color"
+                  [icon]="category.icon"
+                />
+              }
+              <span class="shrink-0 text-right font-semibold sm:w-28"
+                ><app-money [amount]="t.amount" [kind]="t.type"
+              /></span>
+            </li>
+          }
+        </ul>
+      } @else {
+        <app-empty-state message="Nenhum lançamento ainda." icon="pi pi-list" />
+      }
+    } @else {
+      <p-skeleton height="12rem" />
     }
-  </section>
+  </app-card>
 </section>
